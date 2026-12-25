@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Изучаем науки с котом Жориком</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #1e1b4b;
+      color: white;
+      text-align: center;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 {
+      font-size: 32px;
+    }
+    .zhorik {
+      font-size: 100px;
+    }
+    .phrase {
+      background: white;
+      color: #1e1b4b;
+      display: inline-block;
+      padding: 12px 20px;
+      border-radius: 20px;
+      font-size: 22px;
+      margin-bottom: 30px;
+    }
+    .menu {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      max-width: 700px;
+      margin: 0 auto;
+    }
+    button {
+      font-size: 20px;
+      padding: 20px;
+      border: none;
+      border-radius: 15px;
+      background: #f59e0b;
+      color: #1e1b4b;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #fbbf24;
+      transform: scale(1.05);
+    }
+  </style>
+</head>
+<body>
+  <h1>Изучаем науки с котом Жориком</h1>
+  <div class="zhorik">🐱</div>
+  <div class="phrase">Мяу! Выбирай, что будем изучать!</div>
+
+  <div class="menu">
+    <button onclick="alert('Скоро здесь будет математика!')">Математика</button>
+    <button onclick="alert('Скоро здесь будет алгебра!')">Алгебра</button>
+    <button onclick="alert('Скоро здесь будет физика!')">Физика</button>
+    <button onclick="alert('Скоро здесь будет химия!')">Химия</button>
+    <button onclick="alert('Скоро здесь будет информатика!')">Информатика</button>
+    <button onclick="alert('Скоро здесь будет программирование!')">Программирование</button>
+  </div>
+</body>
+</html>
