@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Физика с Жориком</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #1e1b4b;
+      color: white;
+      text-align: center;
+      margin: 0;
+      padding: 15px;
+    }
+    h1 { font-size: 28px; }
+    .planets button, .controls button {
+      font-size: 18px;
+      padding: 12px 18px;
+      margin: 5px;
+      border: none;
+      border-radius: 12px;
+      background: #f59e0b;
+      color: #1e1b4b;
+      cursor: pointer;
+    }
+    .planets button:hover, .controls button:hover {
+      background: #fbbf24;
+    }
+    canvas {
+      background: #312e81;
+      border-radius: 15px;
+      max-width: 100%;
+    }
+    .info { font-size: 20px; margin: 10px; }
+    input[type=range] { width: 280px; }
+    a { color: #fbbf24; font-size: 18px; }
+  </style>
+</head>
+<body>
+  <h1>Падение Жорика</h1>
+
+  <div class="planets">
+    <button onclick="setG(9.8, 'Земля')">Земля</button>
+    <button onclick="setG(1.6, 'Луна')">Луна</button>
+    <button onclick="setG(24.8, 'Юпитер')">Юпитер</button>
+  </div>
+
+  <div class="info">
+    Место: <span id="place">Земля</span>.
+    Гравитация: <span id="gval">9.8</span>
+  </div>
+
+  <div>
+    <input type="range" id="slider" min="0" max="30" step="0.1" value="9.8">
+  </div>
+
+  <div class="controls">
+    <button onclick="drop()">Бросить Жорика</button>
+  </div>
+
+  <canvas id="c" width="400" height="450"></canvas>
+  <p><a href="index.html">Назад в меню</a></p>
+
+  <script>
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+    const slider = document.getElementById('slider');
+    const gval = document.getElementById('gval');
+    const place = document.getElementById('place');
+
+    let g = 9.8;
+    let y = 40;
+    let vy = 0;
+    const floor = 400;
+    const scale = 40;
+    let last = performance.now();
+
+    function setG(value, name) {
+      g = value;
+      slider.value = value;
+      gval.textContent = value;
+      place.textContent = name;
+      drop();
+    }
+
+    slider.addEventListener('input', function () {
+      g = parseFloat(slider.value);
+      gval.textContent = g.toFixed(1);
+      place.textContent = 'своя гравитация';
+    });
+
+    function drop() {
+      y = 40;
+      vy = 0;
+    }
+
+    function loop(now) {
+      let dt = (now - last) / 1000;
+      last = now;
+      if (dt > 0.05) dt = 0.05;
+
+      vy += g * scale * dt;
+      y += vy * dt;
+
+      if (y > floor) {
+        y = floor;
+        vy = -vy * 0.7;
+        if (Math.abs(vy) < 20) vy = 0;
+      }
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#4c1d95';
+      ctx.fillRect(0, floor + 30, canvas.width, 20);
+      ctx.font = '60px Arial';
+      ctx.textAlign = 'center';
+      ctx.fillText('🐱', canvas.width / 2, y + 30);
+
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
