@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" translate="no">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,18 +7,38 @@
   <style>
     body {
       font-family: Arial, sans-serif;
-      background: #1e1b4b;
       color: white;
       text-align: center;
       margin: 0;
       padding: 20px;
+      min-height: 100vh;
+      box-sizing: border-box;
+      background: linear-gradient(-45deg, #1e1b4b, #7c3aed, #db2777, #ea580c, #059669, #0284c7);
+      background-size: 600% 600%;
+      animation: rainbow 18s ease infinite;
     }
-    h1 {
-      font-size: 32px;
+    @keyframes rainbow {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
     }
-    .zhorik {
-      font-size: 100px;
+    #stickers {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      z-index: 0;
+      pointer-events: none;
     }
+    #stickers span {
+      position: absolute;
+      opacity: 0.35;
+      animation: float 5s ease-in-out infinite alternate;
+    }
+    @keyframes float {
+      to { transform: translateY(-25px) rotate(15deg); }
+    }
+    main { position: relative; z-index: 1; }
+    h1 { font-size: 32px; text-shadow: 0 2px 8px #0008; }
+    .zhorik { font-size: 100px; }
     .phrase {
       background: white;
       color: #1e1b4b;
@@ -37,12 +57,13 @@
     }
     button {
       font-size: 20px;
-      padding: 20px;
+      padding: 20px 6px;
       border: none;
       border-radius: 15px;
       background: #f59e0b;
       color: #1e1b4b;
       cursor: pointer;
+      box-shadow: 0 5px 0 #92400e;
     }
     button:hover {
       background: #fbbf24;
@@ -51,17 +72,33 @@
   </style>
 </head>
 <body>
-  <h1>Изучаем науки с котом Жориком</h1>
-  <div class="zhorik">🐱</div>
-  <div class="phrase">Мяу! Выбирай, что будем изучать!</div>
+  <div id="stickers"></div>
+  <main>
+    <h1>Изучаем науки с котом Жориком</h1>
+    <div class="zhorik">🐱</div>
+    <div class="phrase">Мяу! Выбирай, что будем изучать!</div>
 
-  <div class="menu">
-    <button onclick="location.href='matematika.html'">Математика</button>
-    <button onclick="alert('Скоро здесь будет тест!')">Тест</button>
-    <button onclick="location.href='fizika.html'">Физика</button>
-    <button onclick="location.href='himiya.html'">Химия</button>
-    <button onclick="location.href='informatika.html'">Информатика</button>  
-    <button onclick="location.href='programmirovanie.html'">Программирование</button>
-  </div>
+    <div class="menu">
+      <button onclick="location.href='matematika.html'">➗ Математика 📐</button>
+      <button onclick="alert('Скоро здесь будет тест!')">📝 Тест ✅</button>
+      <button onclick="location.href='fizika.html'">🪐 Физика 🚀</button>
+      <button onclick="location.href='himiya.html'">⚗️ Химия 🧪</button>
+      <button onclick="location.href='informatika.html'">🖥️ Информатика 💾</button>
+      <button onclick="location.href='programmirovanie.html'">🐍 Программирование 💻</button>
+    </div>
+  </main>
+  <script>
+    const icons = ['🐱','😺','🪐','🐈','😻','🚀','🐾','😸','⚗️','🐱','🧪','😺','🖥️','🐈‍⬛','💾','😻','🐍','🐾','💻','😸','➗','🐱','📐','🐈'];
+    const box = document.getElementById('stickers');
+    for (let i = 0; i < 48; i++) {
+      const s = document.createElement('span');
+      s.textContent = icons[i % icons.length];
+      s.style.left = (i % 6) * 17 + Math.random() * 8 + '%';
+      s.style.top = Math.floor(i / 6) * 12.5 + Math.random() * 6 + '%';
+      s.style.fontSize = 24 + Math.random() * 30 + 'px';
+      s.style.animationDelay = -Math.random() * 5 + 's';
+      box.append(s);
+    }
+  </script>
 </body>
 </html>
