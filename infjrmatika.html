@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Информатика с Жориком</title>
+<style>
+body{margin:0;background:#000;color:#b6ffb6;font:16px/1.4 monospace;text-align:center}
+canvas{position:fixed;top:0;left:0;z-index:-1;opacity:.45}
+main{max-width:420px;margin:auto;padding:10px}
+h1{font-size:20px;color:#3f3}
+#keys{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button,input,a{font:inherit;background:#021a02;color:#6f6;border:1px solid #3f3;border-radius:8px;padding:10px}
+a{display:block;margin-top:8px;text-decoration:none}
+input{width:100%;box-sizing:border-box;margin:10px 0 8px}
+#out{background:#001200ee;border:1px solid #3f3;border-radius:8px;padding:10px;margin:10px 0;text-align:left}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<main>
+<h1>&gt; Информатика с Жориком 🐱💻</h1>
+<div id="keys"></div>
+<input id="q" placeholder="Что такое RTX 5090?">
+<button id="find">🔍 Искать</button>
+<div id="out">Мяу! Нажми кнопку или задай вопрос.</div>
+<button id="say">🔊 Слушать</button>
+<button id="stop">⏹️ Стоп</button>
+<a id="google" href="https://www.google.com" target="_blank">🌐 Искать в Google</a>
+<a href="index.html">На главную</a>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const T={
+'Компьютер':'Это машина, которая считает, хранит и показывает информацию.',
+'Процессор':'Мозг компьютера. Он выполняет команды.',
+'Монитор':'Экран, на котором мы видим картинку.',
+'ПК':'Персональный компьютер: системный блок, монитор, клавиатура и мышь.',
+'Видеокарта':'Деталь, которая рисует картинку, особенно в играх.',
+'RTX':'Название видеокарт фирмы NVIDIA. Они умеют делать реалистичный свет и тени.',
+'RTX 5090':'Очень мощная видеокарта NVIDIA, вышла в 2025 году. У неё 32 ГБ видеопамяти. Нужна для игр, 3D и нейросетей.',
+'Память':'Оперативная память помнит, пока компьютер включён. Диск хранит и после выключения.'
+};
+function show(t){window.speechSynthesis?.cancel();$('out').textContent=t}
+for(const k in T){
+  const b=document.createElement('button');b.textContent=k;
+  b.onclick=()=>show(k+'. '+T[k]);$('keys').append(b);
+}
+async function find(){
+  const q=$('q').value.toLowerCase().replace(/что такое|кто такой|\?/g,'').trim();
+  if(!q)return;
+  $('google').href='https://www.google.com/search?q='+encodeURIComponent(q);
+  const k=Object.keys(T).find(k=>k.toLowerCase()==q);
+  if(k)return show(k+'. '+T[k]);
+  show('Жорик ищет...');
+  try{
+    const r=await fetch('https://ru.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=1&prop=extracts&exintro&explaintext&exsentences=3&gsrsearch='+encodeURIComponent(q));
+    const d=await r.json();
+    const p=d.query&&Object.values(d.query.pages)[0];
+    show(p?p.title+'. '+p.extract:'Жорик не нашёл. Нажми «Искать в Google».');
+  }catch(e){show('Нет связи с интернетом.')}
+}
+$('find').onclick=find;
+$('q').onkeydown=e=>{if(e.key=='Enter')find()};
+$('say').onclick=()=>{
+  if(!window.speechSynthesis)return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance($('out').textContent);
+  u.lang='ru-RU';u.pitch=1.6;speechSynthesis.speak(u);
+};
+$('stop').onclick=()=>window.speechSynthesis?.cancel();
+
+const c=$('c'),x=c.getContext('2d');let y=[];
+function size(){c.width=innerWidth;c.height=innerHeight;y=Array(Math.ceil(c.width/16)).fill(0)}
+size();addEventListener('resize',size);
+setInterval(()=>{
+  x.fillStyle='rgba(0,0,0,.1)';x.fillRect(0,0,c.width,c.height);
+  x.fillStyle='#0f0';x.font='16px monospace';
+  y.forEach((v,i)=>{x.fillText(Math.random()<.5?'0':'1',i*16,v);y[i]=v>c.height&&Math.random()>.97?0:v+16});
+},70);
+</script>
+</body>
+</html>
