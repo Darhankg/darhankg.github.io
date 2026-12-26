@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ru" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Программирование с Жориком</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;color:#fff;font:17px/1.4 system-ui,sans-serif;text-align:center;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cg fill='white' font-family='monospace' font-size='26' opacity='.14'%3E%3Ctext x='10' y='35'%3E%3C/%3E%3C/text%3E%3Ctext x='110' y='70'%3E{ }%3C/text%3E%3Ctext x='30' y='120'%3E🐾%3C/text%3E%3Ctext x='100' y='160'%3E🐱%3C/text%3E%3C/g%3E%3C/svg%3E"),linear-gradient(160deg,#1b0b45,#0b3b4f,#10321f) fixed}
+main{max-width:520px;margin:auto;padding:12px 14px 40px}
+button{font:inherit;font-weight:700;color:#fff;background:#24363f;border:0;border-bottom:5px solid #0b1418;border-radius:16px;padding:14px;cursor:pointer}
+button:active{transform:translateY(4px);border-bottom-width:1px}
+a{color:#7ff}
+.wide{display:block;width:100%;margin:10px 0}
+.green{background:#58cc02;border-color:#3d8f00;color:#062}
+.sel{background:#1b4a63;outline:2px solid #49c0f8}
+#zh{display:flex;align-items:center;gap:10px;margin:10px 0;text-align:left}
+#face{font-size:58px}
+#say{background:#fff;color:#123;border-radius:16px;padding:10px 14px;flex:1;white-space:pre-wrap}
+.node{display:block;width:78px;height:74px;margin:14px auto;border-radius:50%;font-size:30px;position:relative}
+.lock{filter:grayscale(1);opacity:.55}
+#bar{height:14px;background:#37464f;border-radius:9px;overflow:hidden}
+#bar div{height:100%;background:#58cc02}
+textarea{width:100%;height:220px;background:#0b1418;color:#8f8;border:2px solid #37464f;border-radius:14px;padding:10px;font:16px/1.4 monospace}
+pre,iframe{width:100%;min-height:120px;background:#fff;color:#000;border:0;border-radius:14px;padding:10px;text-align:left;white-space:pre-wrap}
+iframe{height:260px}
+.jump{animation:j .5s 2}
+@keyframes j{50%{transform:translateY(-16px) rotate(8deg)}}
+@media(min-width:900px){main{max-width:680px}body{font-size:19px}}
+</style>
+</head>
+<body>
+<main>
+<p><a href="index.html">← На главную</a></p>
+<div id="zh"><div id="face">🐱</div><div id="say"></div></div>
+<div id="box"></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+// строка: вопрос|правильный|неправильный|неправильный
+const D={
+'🐍 Python':[
+`Как вывести текст?|print("Мяу")|echo "Мяу"|say("Мяу")
+Что выведет print(2+3)?|5|23|2+3
+Где здесь строка?|"кот"|7|True
+Где целое число?|10|"10"|1.5
+Как начать комментарий?|#|//|<!--
+Что выведет print(10-4)?|6|14|104
+Что выведет print(3*4)?|12|7|34
+Что выведет print("2+2")?|2+2|4|22
+Расширение файла Python?|.py|.pt|.python
+Что выведет print(8/2)?|4.0|4|82`,
+`Как создать переменную?|age = 3|int age = 3|age == 3
+x = 4, потом x = x + 1. Чему равен x?|5|4|41
+Что выведет print("ко"+"т")?|кот|ко т|ошибку
+Что выведет print("мяу"*2)?|мяумяу|мяу2|ошибку
+Хорошее имя переменной?|cat_age|2cat|cat age
+Тип значения 3.5?|float|int|str
+Как спросить у пользователя?|input()|ask()|read()
+Что сделает int("7")?|число 7|строку "7"|ошибку
+Длина len("кот")?|3|2|4
+Что даст 7 // 2?|3|3.5|1`,
+`Как начать условие?|if x > 0:|if x > 0 then|when x > 0
+Как проверить равенство?|==|=|=>
+Что значит !=?|не равно|равно|больше
+Как написать «иначе»?|else:|other:|no:
+«Иначе если»?|elif|elseif|elsif
+Сколько раз сработает for i in range(3)?|3|2|4
+Первое число range(5)?|0|1|5
+Цикл «пока»?|while|until|loop
+Как объявить функцию?|def f():|function f()|fun f:
+Первый элемент списка a?|a[0]|a[1]|a.first`],
+'⚡ JavaScript':[
+`Как вывести в консоль?|console.log("Мяу")|print("Мяу")|echo("Мяу")
+Что вернёт 2 + 3 * 2?|8|10|7
+Что вернёт "2" + 3?|"23"|5|ошибку
+Что вернёт 10 - 3?|7|13|103
+Комментарий в одну строку?|//|#|--
+Где строка?|'кот'|42|false
+Остаток 7 % 3?|1|2|4
+Расширение файла?|.js|.java|.jv
+Что вернёт 2 ** 3?|8|6|5
+Что вернёт typeof 5?|"number"|"int"|"text"`,
+`Как объявить переменную?|let cat = 1|var: cat = 1|cat := 1
+Что нельзя присвоить заново?|const|let|var
+Как строго сравнить?|===|=|=>
+Не равно?|!==|<<|=!
+Что значит «и»?|&&|!!|##
+Что значит «не»?|!|~~|no
+Длина "кот".length?|3|2|4
+x = 5, потом x++. Чему равен x?|6|5|7
+Что вернёт 5 > 3?|true|5|"да"
+Как превратить "7" в число?|Number("7")|int("7")|num("7")`,
+`Как начать условие?|if (x > 0) {|if x > 0:|when (x) {
+Как написать «иначе»?|else|other|elif
+Как объявить функцию?|function meow() {}|def meow():|func meow {}
+Как вернуть значение?|return|give|back
+Первый элемент массива a?|a[0]|a[1]|a.first
+Добавить в конец массива?|a.push(x)|a.add(x)|a.append(x)
+Цикл по условию?|while|loop|repeat
+Как показать окошко?|alert("Мяу")|window("Мяу")|popup("Мяу")
+Стрелочная функция?|() => 1|() -> 1|=> () 1
+Найти элемент по id?|document.getElementById|find.id|page.get`],
+'🌐 HTML':[
+`Тег большого заголовка?|<h1>|<head>|<big>
+Тег абзаца?|<p>|<a>|<br>
+Как закрыть тег <p>?|</p>|<p/p>|<end p>
+Перенос строки?|<br>|<lb>|<nl>
+Жирный текст?|<b>|<i>|<u>
+Курсив?|<i>|<b>|<s>
+Самый мелкий заголовок?|<h6>|<h1>|<h9>
+Линия на странице?|<hr>|<line>|<ln>
+Расширение файла?|.html|.htx|.web
+Корневой тег?|<html>|<root>|<page>`,
+`Тег ссылки?|<a>|<link>|<url>
+Куда вести ссылку?|href|src|alt
+Тег картинки?|<img>|<pic>|<photo>
+Адрес картинки?|src|href|url
+Подпись, если картинка не загрузилась?|alt|title2|text
+Список с точками?|<ul>|<ol>|<list>
+Список с номерами?|<ol>|<ul>|<nl>
+Пункт списка?|<li>|<item>|<pt>
+Тег таблицы?|<table>|<grid>|<tab>
+Строка таблицы?|<tr>|<row>|<td>`,
+`Тег кнопки?|<button>|<press>|<knob>
+Поле ввода?|<input>|<field>|<type>
+Где пишут стили?|<style>|<css>|<design>
+Где пишут JavaScript?|<script>|<js>|<code2>
+Что видно на странице?|<body>|<head>|<meta>
+Название вкладки?|<title>|<tab>|<name>
+Блок-коробка?|<div>|<box>|<block>
+Цвет текста в CSS?|color|text-paint|font-dye
+Цвет фона в CSS?|background|back-color2|fill-page
+Размер букв в CSS?|font-size|text-big|letter-size`]
+};
+const SAMPLE={
+'🐍 Python':'name = "Жорик"\nfor i in range(3):\n    print("Мяу,", name)',
+'⚡ JavaScript':'let name = "Жорик";\nfor (let i = 0; i < 3; i++) {\n  console.log("Мяу, " + name);\n}',
+'🌐 HTML':'<h1 style="color:orange">Жорик</h1>\n<p>Мяу!</p>\n<button onclick="alert(\'Мур\')">Погладить</button>'
+};
+let lang,les,i,hearts,pick,queue,total,done={},py;
+try{done=JSON.parse(localStorage.getItem('zhorikProg'))||{}}catch(e){}
+function say(text,face='🐱'){
+ $('say').textContent=text;$('face').textContent=face;
+ $('face').className='';void $('face').offsetWidth;$('face').className='jump';
+}
+function add(tag,text,cls,parent=$('box')){
+ const el=document.createElement(tag);el.textContent=text;el.className=cls||'';parent.append(el);return el;
+}
+function home(){
+ $('box').textContent='';say('Мяу! Какой язык будем учить?');
+ for(const k in D)add('button',k,'wide').onclick=()=>{lang=k;path()};
+}
+function path(text){
+ $('box').textContent='';
+ const n=done[lang]||0;
+ say(text||('Ты выбрал '+lang.slice(lang.indexOf(' ')+1)+'! Иди по дорожке.'),'😺');
+ D[lang].forEach((_,k)=>{
+  const b=add('button',k>n?'🔒':k<n?'✅':['⭐','📦','🏆'][k],'node green'+(k>n?' lock':''));
+  b.style.left=[0,70,-70][k]+'px';
+  b.onclick=()=>k>n?say('Сначала пройди урок выше!','🙀'):start(k);
+ });
+ add('button','💻 Свободный код','wide').onclick=free;
+ add('button','Другой язык','wide').onclick=home;
+}
+function free(){
+ $('box').textContent='';say('Пиши что хочешь и жми «Запустить»!','😼');
+ const t=add('textarea','');t.value=SAMPLE[lang];t.spellcheck=false;t.autocapitalize='off';
+ const run=add('button','▶ Запустить','wide green');
+ const isPy=lang.includes('Python');
+ const out=add(isPy?'pre':'iframe','');
+ if(!isPy)out.sandbox='allow-scripts allow-modals';
+ run.onclick=async()=>{
+  if(lang.includes('HTML')){out.srcdoc=t.value;return}
+  if(!isPy){
+   out.srcdoc='<pre id="o"></pre><script>console.log=(...a)=>o.textContent+=a.join(" ")+"\\n";onerror=m=>{o.textContent+="Ошибка: "+m}<\/script><script>'+t.value+'<\/script>';
+   return;
+  }
+  run.disabled=true;out.textContent='Загружаю Python, подожди…';
+  try{
+   if(!py){
+    await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js';s.onload=ok;s.onerror=()=>{s.remove();no('нет интернета')};document.head.append(s)});
+    py=await loadPyodide();
+   }
+   out.textContent='';
+   py.setStdout({batched:s=>out.textContent+=s+'\n'});
+   await py.runPythonAsync(t.value);
+  }catch(e){out.textContent+='Ошибка: '+(e.message||e)}
+  run.disabled=false;
+ };
+ add('button','Назад','wide').onclick=()=>path();
+}
+function start(k){
+ les=k;i=0;hearts=3;
+ queue=D[lang][k].split('\n').sort(()=>Math.random()-.5);total=queue.length;ask();
+}
+function ask(){
+ $('box').textContent='';pick=null;
+ const [q,right,...wrong]=queue[0].split('|');
+ add('p','❤️'.repeat(hearts));
+ const bar=add('div','');bar.id='bar';add('div','','',bar).style.width=i/total*100+'%';
+ say(q);
+ [right,...wrong].sort(()=>Math.random()-.5).forEach(a=>{
+  const b=add('button',a,'wide');
+  b.onclick=()=>{
+   if(check.dataset.done)return;
+   document.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));
+   b.classList.add('sel');pick=a;
+  };
+ });
+ const check=add('button','Проверить','wide green');
+ check.onclick=()=>{
+  if(check.dataset.done)return next();
+  if(pick===null)return say(q+'\n\nСначала выбери ответ!','😼');
+  check.dataset.done=1;check.textContent='Дальше';
+  if(pick===right){queue.shift();i++;say('Правильно! Мур-р!','😻')}
+  else{queue.push(queue.shift());hearts--;say('Не то. Правильно: '+right,'😿')}
+ };
+}
+function next(){
+ if(!hearts)return path('Сердечки кончились. Попробуй ещё раз!');
+ if(queue.length)return ask();
+ done[lang]=Math.max(done[lang]||0,les+1);
+ try{localStorage.setItem('zhorikProg',JSON.stringify(done))}catch(e){}
+ path(done[lang]==3?'Ура! Весь курс пройден! 🏆':'Урок пройден! Открылся следующий.');
+}
+home();
+</script>
+</body>
+</html>
