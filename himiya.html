@@ -1,12 +1,13 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" translate="no">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="google" content="notranslate">
 <title>Химия с Жориком</title>
 <style>
 body{margin:0;background:linear-gradient(160deg,#160b3a,#063b4a);min-height:100vh;color:#fff;font:15px/1.4 system-ui,sans-serif;text-align:center}
-main{max-width:460px;margin:auto;padding:8px}
+main{max-width:1100px;margin:auto;padding:8px}
 h1{font-size:20px;margin:4px}
 a{color:#7ff}
 button{font:inherit;border:0;border-radius:8px;padding:8px;margin:2px;background:#ffffff22;color:#fff}
@@ -18,10 +19,12 @@ button{font:inherit;border:0;border-radius:8px;padding:8px;margin:2px;background
 #boom{position:absolute;top:10px;width:100%;font-size:90px}
 .shake{animation:sh .1s 12}
 @keyframes sh{50%{transform:translateX(10px)}}
-#msg{background:#0008;border-radius:10px;padding:8px;min-height:64px}
-#wrap{overflow-x:auto}
-#tab{display:grid;grid-template-columns:repeat(18,34px);gap:2px;width:max-content}
-#tab button{padding:0;margin:0;height:34px;font-size:13px}
+#msg{background:#0008;border-radius:10px;padding:8px;min-height:64px;max-width:460px;margin:8px auto}
+#tab{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));gap:2px;max-width:900px;margin:auto}
+#tab button{padding:0;margin:0;min-width:0;aspect-ratio:1;border-radius:4px;font-size:clamp(8px,2.2vw,15px)}
+#side{max-width:460px;margin:auto}
+#side button{display:block;width:100%;margin:4px 0;text-align:left}
+@media(min-width:1000px){#side{position:absolute;right:16px;top:60px;width:250px}}
 .bg{position:fixed;bottom:-40px;z-index:-1;border-radius:50%;background:#6ff3;animation:fly 9s linear infinite}
 @keyframes fly{to{transform:translateY(-110vh)}}
 </style>
@@ -48,11 +51,12 @@ button{font:inherit;border:0;border-radius:8px;padding:8px;margin:2px;background
   <path d="M52 65 Q56 69 60 62 Q64 69 68 65 M44 59 L20 55 M44 64 L22 68 M76 59 L100 55 M76 64 L98 68" fill="none" stroke="#333" stroke-width="1.5"/>
 </svg>
 <div id="flask"><div id="liq"></div><div id="met"></div><div id="boom"></div></div>
-<div id="msg">Мяу! Выбери элемент в таблице.</div>
+<div id="msg">Мяу! Выбери элемент в таблице или готовый опыт.</div>
 <div id="liqs"></div>
 <button id="clean">🧽 Помыть колбу</button>
-<p>Таблица Менделеева (листай вбок)</p>
-<div id="wrap"><div id="tab"></div></div>
+<div id="side"><h3>Готовые опыты</h3></div>
+<p>Таблица Менделеева</p>
+<div id="tab"></div>
 <p>⚠️ Опыты только на экране. Дома такое не повторяй.</p>
 <a href="index.html">На главную</a>
 </main>
@@ -75,10 +79,14 @@ function clean(){
   $('boom').textContent='';$('liq').style.height=0;
   $('flask').className='';document.querySelectorAll('#flask i').forEach(b=>b.remove());
 }
+function toFlask(){$('flask').scrollIntoView({behavior:'smooth',block:'center'})}
+function bubbles(count){
+  for(let n=0;n<count;n++){const i=document.createElement('i');i.style.left=25+Math.random()*90+'px';i.style.animationDelay=Math.random()+'s';$('flask').append(i)}
+}
 S.forEach((s,i)=>{
   const b=document.createElement('button'),[r,c]=place(i+1);
   b.textContent=s;b.style.gridRow=r;b.style.gridColumn=c;
-  b.onclick=()=>{clean();el=s;$('met').textContent='⬤ '+s;$('msg').textContent='№'+(i+1)+' '+s+' в колбе. Теперь налей жидкость.';$('flask').scrollIntoView({behavior:'smooth',block:'center'})};
+  b.onclick=()=>{clean();el=s;$('met').textContent='⬤ '+s;$('msg').textContent='№'+(i+1)+' '+s+' в колбе. Теперь налей жидкость.';toFlask()};
   $('tab').append(b);
 });
 function react(l){
@@ -110,14 +118,29 @@ for(const k in L){
     $('liq').style.background=L[k][1];$('liq').style.height='55%';
     $('msg').textContent='Наливаем...';
     timer=setTimeout(()=>{
-      const[p,t]=react(k);$('msg').textContent=t;
-      for(let n=0;n<p*8;n++){const i=document.createElement('i');i.style.left=25+Math.random()*90+'px';i.style.animationDelay=Math.random()+'s';$('flask').append(i)}
+      const[p,t]=react(k);$('msg').textContent=t;bubbles(p*8);
       if(k=='cu'&&p==1)$('met').style.color='#f84';
       if(p==3){$('boom').textContent='💥';$('flask').className='shake';$('met').textContent='';navigator.vibrate?.(400);timer=setTimeout(()=>$('boom').textContent='🔥',700)}
     },1100);
   };
   $('liqs').append(b);
 }
+[['Мел + соляная кислота','#dfd8',2,'CaCO₃ + 2HCl → CaCl₂ + H₂O + CO₂↑. Выходит углекислый газ.'],
+['Сода + уксус','#eee6',3,'NaHCO₃ + CH₃COOH → CH₃COONa + H₂O + CO₂↑. Много пены!'],
+['Щёлочь + фенолфталеин','#f0ac',0,'В щёлочи NaOH фенолфталеин становится малиновым.'],
+['Серная кислота + щёлочь','#8cf6',0,'H₂SO₄ + 2NaOH → Na₂SO₄ + 2H₂O. Это нейтрализация.'],
+['Купорос + щёлочь','#24cd',0,'CuSO₄ + 2NaOH → Cu(OH)₂↓ + Na₂SO₄. Голубой осадок.'],
+['Серная кислота + BaCl₂','#fffc',0,'H₂SO₄ + BaCl₂ → BaSO₄↓ + 2HCl. Белый осадок.'],
+['Горение метана CH₄','#0000',0,'CH₄ + 2O₂ → CO₂ + 2H₂O. Газ горит.','🔥']
+].forEach(([name,color,power,text,fire])=>{
+  const b=document.createElement('button');b.textContent=name;
+  b.onclick=()=>{
+    clean();$('liq').style.background=color;$('liq').style.height='55%';
+    $('msg').textContent=text;$('boom').textContent=fire||'';
+    bubbles(power*10);toFlask();
+  };
+  $('side').append(b);
+});
 $('clean').onclick=()=>{clean();$('msg').textContent='Колба чистая.'};
 for(let n=0;n<14;n++){const d=document.createElement('div');d.className='bg';const s=8+Math.random()*30;d.style.width=s+'px';d.style.height=s+'px';d.style.left=Math.random()*95+'%';d.style.animationDelay=-Math.random()*9+'s';document.body.append(d)}
 </script>
