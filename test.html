@@ -114,5 +114,29 @@ function startPart(k){
   alert('Часть «'+PART_NAMES[k]+'» добавим в следующем куске');
 }
 </script>
+  <style>
+#chalk{background:radial-gradient(2px 2px at 20px 30px,#fff,transparent),radial-gradient(1px 1px at 90px 80px,#ffe9a8,transparent),linear-gradient(160deg,#1b1450,#3b1d6e 55%,#0b0a26)!important;background-size:130px 130px,170px 170px,100% 100%!important}
+.card{background:rgba(25,18,70,.85)}
+#back{position:fixed;top:10px;left:10px;z-index:9;background:#f2c94c;color:#222;padding:10px 16px;border-radius:12px;font-weight:bold;text-decoration:none}
+#app{padding-top:60px}
+.cat svg{width:190px;height:190px}
+</style>
+<a id="back" href="index.html">⬅ Назад</a>
+<script>
+document.querySelector('#s-class .cat').innerHTML=
+'<svg viewBox="0 0 200 200">'+
+'<g fill="#eee"><circle cx="40" cy="75" r="28"/><circle cx="28" cy="110" r="24"/><circle cx="160" cy="75" r="28"/><circle cx="172" cy="110" r="24"/><circle cx="70" cy="45" r="24"/><circle cx="130" cy="45" r="24"/><circle cx="100" cy="38" r="24"/></g>'+
+'<path d="M52 75L55 18L95 55ZM148 75L145 18L105 55Z" fill="#f4a24c"/>'+
+'<circle cx="100" cy="110" r="62" fill="#f4a24c"/>'+
+'<g fill="#fff" stroke="#222" stroke-width="5"><circle cx="75" cy="95" r="22"/><circle cx="125" cy="95" r="22"/></g>'+
+'<path d="M97 95H103" stroke="#222" stroke-width="5"/>'+
+'<circle cx="78" cy="97" r="8"/><circle cx="122" cy="97" r="8"/>'+
+'<path d="M92 120H108L100 130Z" fill="#c0506a"/>'+
+'<path d="M88 141Q88 175 100 175Q112 175 112 141Z" fill="#ff6f8e"/>'+
+'<path d="M100 130V140M75 138Q100 150 125 138" stroke="#222" stroke-width="4" fill="none"/>'+
+'<path d="M100 135Q75 122 58 138Q80 132 100 138Q120 132 142 138Q125 122 100 135" fill="#eee"/>'+
+'</svg>';
+document.getElementById('teacherSay').textContent='Здравствуй! Я кот Жорик, твой учитель. Садись за парту!';
+</script>
 </body>
 </html>
