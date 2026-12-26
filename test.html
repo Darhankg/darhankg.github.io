@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ЕГЭ Жорика 3000</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;font-family:Arial,sans-serif;color:#f4f1e8;background:#12261d;overflow-x:hidden}
+#chalk{position:fixed;inset:0;z-index:0;background:radial-gradient(circle at 30% 20%,#1d3b2d,#0d1b14 70%)}
+.formula{position:fixed;color:rgba(244,241,232,.18);font-size:22px;white-space:nowrap;animation:floatUp linear infinite;z-index:1;pointer-events:none;font-family:'Courier New',monospace}
+@keyframes floatUp{from{transform:translateY(110vh)}to{transform:translateY(-10vh)}}
+#app{position:relative;z-index:2;max-width:760px;margin:0 auto;padding:16px}
+.screen{display:none}
+.screen.active{display:block;animation:fade .5s}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.card{background:rgba(10,20,15,.82);border:2px solid #d9d2b8;border-radius:16px;padding:18px;margin:14px 0}
+h1{font-size:30px;text-align:center;margin:10px 0}
+h2{font-size:22px;margin-bottom:10px}
+.btn{display:block;width:100%;padding:14px;margin:8px 0;border:none;border-radius:12px;background:#f2c94c;color:#222;font-size:18px;font-weight:bold;cursor:pointer}
+.btn:active{transform:scale(.97)}
+.btn.alt{background:#2d4f3d;color:#f4f1e8;border:2px solid #d9d2b8}
+.cat{font-size:90px;text-align:center;line-height:1}
+.say{background:#f4f1e8;color:#222;border-radius:14px;padding:12px 14px;margin:10px 0;font-size:17px;position:relative}
+.door{height:220px;position:relative;overflow:hidden;border-radius:16px;border:2px solid #d9d2b8;background:#0d1b14}
+.door .l,.door .r{position:absolute;top:0;width:50%;height:100%;background:#7a4b22;transition:transform 1.6s}
+.door .l{left:0;border-right:3px solid #4a2c12}
+.door .r{right:0}
+.door.open .l{transform:translateX(-100%)}
+.door.open .r{transform:translateX(100%)}
+.door .inside{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:70px}
+.desk{background:#a8742f;border-radius:12px;padding:14px;border-bottom:8px solid #6d4518}
+.paper{background:#fffdf3;color:#222;border-radius:6px;padding:14px;box-shadow:0 4px 10px rgba(0,0,0,.4);transform:rotate(-.6deg)}
+.progress{display:flex;gap:6px;margin:10px 0}
+.progress div{flex:1;height:12px;border-radius:6px;background:#2d4f3d}
+.progress div.done{background:#f2c94c}
+</style>
+</head>
+<body>
+<div id="chalk"></div>
+<div id="app">
+
+<div class="screen active" id="s-door">
+  <h1>ЕГЭ Жорика 3000</h1>
+  <div class="door" id="door"><div class="inside">🏫🐱</div><div class="l"></div><div class="r"></div></div>
+  <button class="btn" onclick="enterClass()">Войти в класс</button>
+</div>
+
+<div class="screen" id="s-class">
+  <div class="card">
+    <div class="cat">🐱🤓</div>
+    <div class="say" id="teacherSay">Здравствуй! Я кот-учитель. Сядь за парту, у нас пять частей.</div>
+  </div>
+  <div class="desk"><div class="paper">
+    <h2>Твой листочек</h2>
+    <div class="progress" id="progress"></div>
+    <div id="partsList"></div>
+  </div></div>
+</div>
+
+<div id="parts"></div>
+
+</div>
+
+<script>
+var FORMULAS=['E=mc²','a²+b²=c²','H₂O','F=ma','x=(-b±√D)/2a','NaCl','π≈3.14','print("Привет")','2+2=4','C₆H₁₂O₆','v=s/t','<html>','sin²+cos²=1','Hello!'];
+function makeChalk(){
+  var n=window.innerWidth<600?8:16;
+  for(var i=0;i<n;i++){
+    var d=document.createElement('div');
+    d.className='formula';
+    d.textContent=FORMULAS[Math.floor(Math.random()*FORMULAS.length)];
+    d.style.left=Math.random()*90+'vw';
+    d.style.fontSize=(16+Math.random()*16)+'px';
+    d.style.animationDuration=(18+Math.random()*22)+'s';
+    d.style.animationDelay=(-Math.random()*30)+'s';
+    document.body.appendChild(d);
+  }
+}
+makeChalk();
+
+var done=[false,false,false,false,false,false];
+var PART_NAMES=['Химия','Математика','Информатика','Физика','Программирование','Английский'];
+
+function show(id){
+  var all=document.querySelectorAll('.screen');
+  for(var i=0;i<all.length;i++)all[i].classList.remove('active');
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function enterClass(){
+  document.getElementById('door').classList.add('open');
+  setTimeout(function(){show('s-class');renderParts();},1700);
+}
+
+function renderParts(){
+  var p=document.getElementById('progress');
+  var list=document.getElementById('partsList');
+  p.innerHTML='';list.innerHTML='';
+  for(var i=0;i<PART_NAMES.length;i++){
+    var b=document.createElement('div');
+    if(done[i])b.className='done';
+    p.appendChild(b);
+    var btn=document.createElement('button');
+    btn.className='btn'+(done[i]?' alt':'');
+    btn.textContent=(done[i]?'✅ ':'')+'Часть '+(i+1)+': '+PART_NAMES[i];
+    (function(k){btn.onclick=function(){startPart(k);};})(i);
+    list.appendChild(btn);
+  }
+}
+
+function startPart(k){
+  alert('Часть «'+PART_NAMES[k]+'» добавим в следующем куске');
+}
+</script>
+</body>
+</html>
