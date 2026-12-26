@@ -6,7 +6,7 @@
 <title>Изучаем науки с котом Жориком</title>
 <style>
 body{font-family:Arial,sans-serif;color:white;text-align:center;margin:0;padding:20px;min-height:100vh;box-sizing:border-box;background:#1e1b4b;overflow-x:hidden}
-#bg{position:fixed;top:0;left:0;width:400%;height:100vh;height:100lvh;background:linear-gradient(90deg,#1e1b4b,#7c3aed,#db2777,#ea580c,#059669,#0284c7,#7c3aed);animation:slide 6s linear infinite alternate;will-change:transform}
+#bg{position:fixed;top:0;left:0;width:400%;height:100vh;height:100lvh;background:linear-gradient(90deg,#1e1b4b,#7c3aed,#db2777,#ea580c,#059669,#0284c7,#7c3aed);animation:slide 6s linear infinite alternate}
 @keyframes slide{to{transform:translateX(-75%)}}
 #stickers{position:fixed;inset:0;overflow:hidden;pointer-events:none}
 #stickers span{position:absolute;opacity:.35;animation:float 4s ease-in-out infinite alternate}
@@ -15,7 +15,8 @@ main{position:relative}
 h1{font-size:32px;text-shadow:0 2px 8px #0008}
 .zhorik{font-size:100px}
 .phrase{background:white;color:#1e1b4b;display:inline-block;padding:12px 20px;border-radius:20px;font-size:22px;margin-bottom:30px}
-.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:15px;max-width:700px;margin:0 auto}
+.menu{display:grid;grid-template-columns:1fr;gap:15px;max-width:800px;margin:0 auto}
+@media(min-width:700px){.menu{grid-template-columns:repeat(3,1fr)}}
 button{font-size:20px;padding:20px 6px;border:none;border-radius:15px;background:#f59e0b;color:#1e1b4b;cursor:pointer;box-shadow:0 5px 0 #92400e}
 button:hover{background:#fbbf24}
 .main{grid-column:1/-1;font-size:28px;font-weight:bold;padding:28px;background:#fde047}
@@ -35,10 +36,11 @@ button:hover{background:#fbbf24}
 <button onclick="location.href='himiya.html'">⚗️ Химия 🧪</button>
 <button onclick="location.href='informatika.html'">🖥️ Информатика 💾</button>
 <button onclick="location.href='programmirovanie.html'">🐍 Программирование 💻</button>
+<button onclick="location.href='english.html'">🇬🇧 Английский 🔤</button>
 </div>
 </main>
 <script>
-const icons=['🐱','😺','🪐','🐈','😻','🚀','🐾','😸','⚗️','🐱','🧪','😺','🖥️','🐈‍⬛','💾','😻','🐍','🐾','💻','😸','➗','🐱','📐','🐈'];
+const icons=['🐱','😺','🪐','🐈','😻','🚀','🐾','😸','⚗️','🧪','🖥️','🐈‍⬛','💾','🐍','💻','➗','📐','🔤'];
 for(let i=0;i<30;i++){
  const s=document.createElement('span');
  s.textContent=icons[i%icons.length];
