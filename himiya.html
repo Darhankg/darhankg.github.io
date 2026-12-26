@@ -6,143 +6,176 @@
 <meta name="google" content="notranslate">
 <title>Химия с Жориком</title>
 <style>
-body{margin:0;background:linear-gradient(160deg,#160b3a,#063b4a);min-height:100vh;color:#fff;font:15px/1.4 system-ui,sans-serif;text-align:center}
-main{max-width:1100px;margin:auto;padding:8px}
-h1{font-size:20px;margin:4px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:linear-gradient(170deg,#1b0b45,#06485a);min-height:100vh;color:#fff;font:16px/1.35 system-ui,sans-serif}
+main{max-width:600px;margin:auto;padding:0 8px 30px}
+button{font:inherit;border:0;border-radius:12px;padding:10px;background:#ffffff1f;color:#fff}
+button:active{transform:scale(.94)}
+#top{position:sticky;top:0;z-index:2;background:#160b3aee;margin:0 -8px;padding:6px 8px;border-radius:0 0 20px 20px}
+#stage{display:flex;align-items:flex-end;justify-content:space-around;height:130px}
+#cat{font-size:64px;position:relative}
+#flask{position:relative;width:100px;height:120px;border:3px solid #cff;border-radius:14px 14px 50px 50px;overflow:hidden}
+#liq{position:absolute;bottom:0;width:100%;height:0;transition:height .8s,background 1s}
+#in{position:absolute;bottom:14px;width:100%;text-align:center;font-weight:800;font-size:24px;text-shadow:0 0 5px #000}
+#flask i{position:absolute;bottom:4px;width:9px;height:9px;border:2px solid #fff;border-radius:50%;animation:up 1s linear infinite}
+@keyframes up{to{bottom:110px;opacity:0}}
+#fx{position:absolute;left:0;right:0;top:10px;text-align:center;font-size:80px;pointer-events:none}
+.shake{animation:sh .12s 12}
+@keyframes sh{50%{transform:translateX(9px) rotate(4deg)}}
+.jump{animation:jp .5s 3}
+@keyframes jp{50%{transform:translateY(-25px)}}
+#msg{background:#fff;color:#123;border-radius:14px;padding:8px 10px;margin-top:6px;min-height:62px;font-size:15px}
+#liqs{display:flex;gap:6px;overflow-x:auto;padding:6px 0}
+#liqs button{flex:none}
+.tabs{display:flex;gap:6px;margin:8px 0}
+.tabs button{flex:1}
+.on{background:#0c9 !important;color:#012;font-weight:700}
+#wrap{overflow-x:auto;padding-bottom:8px}
+#tab{display:grid;grid-template-columns:repeat(18,44px);gap:3px}
+#tab button{padding:0;height:44px;color:#111;font-weight:800}
+#list button{display:block;width:100%;margin:6px 0;text-align:left}
 a{color:#7ff}
-button{font:inherit;border:0;border-radius:8px;padding:8px;margin:2px;background:#ffffff22;color:#fff}
-#flask{position:relative;width:150px;height:170px;margin:30px auto 8px;border:3px solid #cff;border-radius:20px 20px 75px 75px;background:#ffffff11}
-#liq{position:absolute;bottom:0;width:100%;height:0;border-radius:0 0 72px 72px;transition:height 1s,background .5s}
-#met{position:absolute;bottom:8px;width:100%;font-weight:800;font-size:22px}
-#flask i{position:absolute;bottom:10px;width:9px;height:9px;border:1px solid #fff;border-radius:50%;animation:up 1s linear infinite}
-@keyframes up{to{bottom:140px;opacity:0}}
-#boom{position:absolute;top:10px;width:100%;font-size:90px}
-.shake{animation:sh .1s 12}
-@keyframes sh{50%{transform:translateX(10px)}}
-#msg{background:#0008;border-radius:10px;padding:8px;min-height:64px;max-width:460px;margin:8px auto}
-#tab{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));gap:2px;max-width:900px;margin:auto}
-#tab button{padding:0;margin:0;min-width:0;aspect-ratio:1;border-radius:4px;font-size:clamp(8px,2.2vw,15px)}
-#side{max-width:460px;margin:auto}
-#side button{display:block;width:100%;margin:4px 0;text-align:left}
-@media(min-width:1000px){#side{position:absolute;right:16px;top:60px;width:250px}}
-.bg{position:fixed;bottom:-40px;z-index:-1;border-radius:50%;background:#6ff3;animation:fly 9s linear infinite}
-@keyframes fly{to{transform:translateY(-110vh)}}
 </style>
 </head>
 <body>
 <main>
-<h1>⚗️ Химия с котом Жориком</h1>
-<svg viewBox="0 0 120 130" width="130" role="img" aria-label="Жорик в халате и очках">
-  <path d="M30 40 L32 5 L55 22 Z M90 40 L88 5 L65 22 Z" fill="#f4a340"/>
-  <circle cx="60" cy="45" r="32" fill="#f4a340"/>
-  <path d="M28 130 Q30 78 60 76 Q90 78 92 130 Z" fill="#fff"/>
-  <path d="M46 79 L60 105 L74 79 Z" fill="#f4a340"/>
-  <path d="M46 79 L60 105 L74 79 M60 105 V130" fill="none" stroke="#99a" stroke-width="2"/>
-  <circle cx="66" cy="112" r="2" fill="#667"/>
-  <circle cx="66" cy="122" r="2" fill="#667"/>
-  <circle cx="47" cy="42" r="4" fill="#222"/>
-  <circle cx="73" cy="42" r="4" fill="#222"/>
-  <g fill="#7ee8ff55" stroke="#2bd" stroke-width="4">
-    <rect x="34" y="31" width="25" height="21" rx="9"/>
-    <rect x="61" y="31" width="25" height="21" rx="9"/>
-    <path d="M59 40 H61 M34 40 L28 37 M86 40 L92 37"/>
-  </g>
-  <path d="M56 56 H64 L60 61 Z" fill="#e66"/>
-  <path d="M52 65 Q56 69 60 62 Q64 69 68 65 M44 59 L20 55 M44 64 L22 68 M76 59 L100 55 M76 64 L98 68" fill="none" stroke="#333" stroke-width="1.5"/>
-</svg>
-<div id="flask"><div id="liq"></div><div id="met"></div><div id="boom"></div></div>
-<div id="msg">Мяу! Выбери элемент в таблице или готовый опыт.</div>
+<div id="top">
+<div id="stage"><div id="cat">🐱</div><div id="flask"><div id="liq"></div><div id="in"></div></div></div>
+<div id="fx"></div>
+<div id="msg">Мяу! Нажми элемент, потом жидкость.</div>
 <div id="liqs"></div>
-<button id="clean">🧽 Помыть колбу</button>
-<div id="side"><h3>Готовые опыты</h3></div>
-<p>Таблица Менделеева</p>
-<div id="tab"></div>
+</div>
+<div class="tabs"><button id="t1" class="on">Таблица</button><button id="t2">Опыты</button><button id="clean">🧽 Помыть</button></div>
+<div id="wrap"><p>Листай таблицу вбок 👉</p><div id="tab"></div></div>
+<div id="list" hidden></div>
 <p>⚠️ Опыты только на экране. Дома такое не повторяй.</p>
-<a href="index.html">На главную</a>
+<a href="index.html">← На главную</a>
 </main>
 <script>
 const $=id=>document.getElementById(id);
 const S='H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og'.split(' ');
-const L={water:['💧 Вода','#3af8'],hcl:['🧪 Соляная кислота','#dfd8'],h2so4:['🧪 Серная кислота (слабая)','#fd88'],cu:['🔵 Медный купорос','#06fc']};
+const N='Водород Гелий Литий Бериллий Бор Углерод Азот Кислород Фтор Неон Натрий Магний Алюминий Кремний Фосфор Сера Хлор Аргон Калий Кальций Скандий Титан Ванадий Хром Марганец Железо Кобальт Никель Медь Цинк Галлий Германий Мышьяк Селен Бром Криптон Рубидий Стронций Иттрий Цирконий Ниобий Молибден Технеций Рутений Родий Палладий Серебро Кадмий Индий Олово Сурьма Теллур Йод Ксенон Цезий Барий Лантан Церий Празеодим Неодим Прометий Самарий Европий Гадолиний Тербий Диспрозий Гольмий Эрбий Тулий Иттербий Лютеций Гафний Тантал Вольфрам Рений Осмий Иридий Платина Золото Ртуть Таллий Свинец Висмут Полоний Астат Радон Франций Радий Актиний Торий Протактиний Уран Нептуний Плутоний Америций Кюрий Берклий Калифорний Эйнштейний Фермий Менделевий Нобелий Лоуренсий Резерфордий Дубний Сиборгий Борий Хассий Мейтнерий Дармштадтий Рентгений Коперниций Нихоний Флеровий Московий Ливерморий Теннессин Оганесон'.split(' ');
+const L={water:['💧 Вода','#38fa'],hcl:['🧪 Соляная','#dfda'],h2so4:['🧪 Серная (слабая)','#fd8a'],hno3:['🟡 Азотная (слабая)','#fc4a'],ac:['🥒 Уксус','#eeea'],naoh:['🧼 Щёлочь','#c9fa'],cu:['🔵 Купорос','#06fc'],ag:['✨ AgNO₃','#bcda']};
 let el=null,timer;
+const has=(s,x)=>s.split(' ').includes(x);
 function place(z){
-  if(z==1)return[1,1];if(z==2)return[1,18];
-  if(z<=10)return[2,z<=4?z-2:z+8];
-  if(z<=18)return[3,z<=12?z-10:z];
-  if(z<=36)return[4,z-18];if(z<=54)return[5,z-36];
-  if(z<=56)return[6,z-54];if(z<=71)return[8,z-54];
-  if(z<=86)return[6,z-68];if(z<=88)return[7,z-86];
-  if(z<=103)return[9,z-86];return[7,z-100];
+ if(z<3)return[1,z==1?1:18];
+ if(z<19){const a=z<11?2:10,n=z-a;return[z<11?2:3,n<3?n:n+10]}
+ if(z<37)return[4,z-18];if(z<55)return[5,z-36];
+ if(z<57)return[6,z-54];if(z<72)return[8,z-54];
+ if(z<87)return[6,z-68];if(z<89)return[7,z-86];
+ if(z<104)return[9,z-86];return[7,z-100];
 }
-function clean(){
-  clearTimeout(timer);el=null;$('met').textContent='';$('met').style.color='';
-  $('boom').textContent='';$('liq').style.height=0;
-  $('flask').className='';document.querySelectorAll('#flask i').forEach(b=>b.remove());
+function color(z){
+ const s=S[z-1];
+ if(has('Li Na K Rb Cs Fr',s))return'#ff7b7b';
+ if(has('Be Mg Ca Sr Ba Ra',s))return'#ffd93d';
+ if(has('He Ne Ar Kr Xe Rn Og',s))return'#c3c3ff';
+ if(has('F Cl Br I At Ts',s))return'#ff9ff3';
+ if(has('H C N O P S Se',s))return'#7fffd4';
+ if(has('B Si Ge As Sb Te',s))return'#b6a6ff';
+ if(z>56&&z<72||z>88&&z<104)return'#f4a261';
+ return'#8fd694';
 }
-function toFlask(){$('flask').scrollIntoView({behavior:'smooth',block:'center'})}
-function bubbles(count){
-  for(let n=0;n<count;n++){const i=document.createElement('i');i.style.left=25+Math.random()*90+'px';i.style.animationDelay=Math.random()+'s';$('flask').append(i)}
+function wash(){
+ clearTimeout(timer);el=null;$('in').textContent=$('fx').textContent='';$('in').style.color='';
+ $('liq').style.height=0;$('cat').textContent='🐱';$('cat').className=$('flask').className='';
+ document.querySelectorAll('#flask i').forEach(b=>b.remove());
 }
+// сила: 0 нет, 1 пузырьки, 2 цвет или осадок, 3 взрыв
+function show(power,text){
+ $('msg').textContent=text;
+ $('cat').textContent=['😿','😺','😻','🙀'][power];
+ void $('cat').offsetWidth;
+ if(power)$('cat').className=power==3?'shake':'jump';
+ for(let n=0;n<power*9;n++){const i=document.createElement('i');i.style.left=8+Math.random()*75+'px';i.style.animationDelay=Math.random()+'s';$('flask').append(i)}
+ $('fx').textContent=['','🫧','✨','💥'][power];
+ if(power==3){$('flask').className='shake';navigator.vibrate?.(400);timer=setTimeout(()=>$('fx').textContent='🔥',700)}
+ else timer=setTimeout(()=>$('fx').textContent='',1500);
+}
+function react(e,l){
+ const acid={hcl:['HCl','Cl','Cl₂'],h2so4:['H₂SO₄','SO₄','SO₄'],ac:['CH₃COOH','CH₃COO','(CH₃COO)₂']}[l];
+ if(has('He Ne Ar Kr Xe Rn Og',e))return[0,'Благородный газ: ни с кем не дружит, реакции нет.'];
+ if(has('Li Na K Rb Cs',e)){
+  if(l=='cu'||l=='ag')return[3,e+' бурно реагирует с водой раствора: выходит водород, выпадает осадок.'];
+  if(l=='water'||l=='naoh')return[e=='Li'?1:3,'2'+e+' + 2H₂O → 2'+e+'OH + H₂↑'];
+  return[3,e+' в кислоте: очень бурно, выделяется водород!'];
+ }
+ if(has('Ca Sr Ba',e)){
+  if(l=='water'||l=='naoh')return[1,e+' + 2H₂O → '+e+'(OH)₂ + H₂↑'];
+  if(l=='h2so4')return[1,e+' + H₂SO₄ → '+e+'SO₄↓ + H₂↑. Осадок тормозит реакцию.'];
+  if(acid)return[1,e+' + 2'+acid[0]+' → '+e+acid[2]+' + H₂↑'];
+  return[2,e+' реагирует с раствором: пузырьки и осадок.'];
+ }
+ if(has('Mg Zn Fe Ni Sn',e)){
+  if(l=='cu')return[2,e+' + CuSO₄ → '+e+'SO₄ + Cu. Появляется рыжая медь!'];
+  if(l=='ag')return[2,e+' + 2AgNO₃ → '+e+'(NO₃)₂ + 2Ag. Растёт серебро!'];
+  if(acid)return[1,e+' + '+(l=='h2so4'?'':'2')+acid[0]+' → '+e+acid[2]+' + H₂↑'];
+  if(l=='hno3')return[2,e+' растворяется в азотной кислоте, выделяется газ.'];
+  if(l=='naoh'&&e=='Zn')return[1,'Zn + 2NaOH + 2H₂O → Na₂[Zn(OH)₄] + H₂↑'];
+  return[0,'Здесь реакция очень слабая или её нет.'];
+ }
+ if(e=='Al'){
+  if(l=='naoh')return[1,'2Al + 2NaOH + 6H₂O → 2Na[Al(OH)₄] + 3H₂↑'];
+  if(l=='hcl')return[1,'2Al + 6HCl → 2AlCl₃ + 3H₂↑'];
+  if(l=='h2so4')return[1,'2Al + 3H₂SO₄ → Al₂(SO₄)₃ + 3H₂↑'];
+  if(l=='cu')return[2,'2Al + 3CuSO₄ → Al₂(SO₄)₃ + 3Cu'];
+  if(l=='ag')return[2,'Al + 3AgNO₃ → Al(NO₃)₃ + 3Ag'];
+  return[0,'Защитная плёнка бережёт алюминий: почти ничего.'];
+ }
+ if(e=='Cu'&&l=='hno3')return[2,'3Cu + 8HNO₃ → 3Cu(NO₃)₂ + 2NO↑ + 4H₂O. Раствор голубеет.'];
+ if(e=='Cu'&&l=='ag')return[2,'Cu + 2AgNO₃ → Cu(NO₃)₂ + 2Ag. Серебряные иголочки!'];
+ if(e=='Ag'&&l=='hno3')return[2,'3Ag + 4HNO₃ → 3AgNO₃ + NO↑ + 2H₂O'];
+ if(has('Cu Ag Au Pt',e))return[0,e+' спокойный металл: реакции нет.'];
+ if(e=='F'&&l=='water')return[3,'2F₂ + 2H₂O → 4HF + O₂. Вода горит во фторе!'];
+ if((e=='Cl'||e=='Br')&&l=='water')return[2,e+'₂ + H₂O ⇄ H'+e+' + H'+e+'O'];
+ if((e=='Cl'||e=='Br')&&l=='naoh')return[2,e+'₂ + 2NaOH → Na'+e+' + Na'+e+'O + H₂O'];
+ if(e=='Si'&&l=='naoh')return[1,'Si + 2NaOH + H₂O → Na₂SiO₃ + 2H₂↑'];
+ return[0,'Этот опыт Жорик пока не знает. Попробуй другую жидкость!'];
+}
+function pour(c){$('liq').style.background=c;$('liq').style.height='60%'}
 S.forEach((s,i)=>{
-  const b=document.createElement('button'),[r,c]=place(i+1);
-  b.textContent=s;b.style.gridRow=r;b.style.gridColumn=c;
-  b.onclick=()=>{clean();el=s;$('met').textContent='⬤ '+s;$('msg').textContent='№'+(i+1)+' '+s+' в колбе. Теперь налей жидкость.';toFlask()};
-  $('tab').append(b);
+ const b=document.createElement('button'),[r,c]=place(i+1);
+ b.textContent=s;b.style.gridRow=r;b.style.gridColumn=c;b.style.background=color(i+1);
+ b.onclick=()=>{wash();el=s;$('in').textContent=s;$('msg').textContent='№'+(i+1)+' '+N[i]+' в колбе. Выбери жидкость 👇'};
+ $('tab').append(b);
 });
-function react(l){
-  const alk=['Li','Na','K','Rb','Cs'],two=['Ca','Sr','Ba'],acidM=['Mg','Zn','Fe','Ni','Sn'];
-  const none=['He','Ne','Ar','Kr','Xe'];
-  if(none.includes(el))return[0,'Это благородный газ, он почти ни с чем не реагирует.'];
-  if(l=='cu'){
-    if(['Fe','Zn','Mg'].includes(el))return[1,el+' + CuSO₄ → '+el+'SO₄ + Cu. Появляется рыжая медь!'];
-    if(el=='Al')return[1,'2Al + 3CuSO₄ → Al₂(SO₄)₃ + 3Cu. Медленно появляется медь.'];
-    if(alk.includes(el))return[3,el+' сначала реагирует с водой в растворе: выделяется водород и выпадает голубой осадок Cu(OH)₂.'];
-  }else if(alk.includes(el)){
-    const p=l=='water'?'2'+el+' + 2H₂O → 2'+el+'OH + H₂↑':l=='hcl'?'2'+el+' + 2HCl → 2'+el+'Cl + H₂↑':'2'+el+' + H₂SO₄ → '+el+'₂SO₄ + H₂↑';
-    const power=l!='water'||el!='Li'?3:1;
-    return[power,p+(power==3?'. Бурная реакция, взрыв!':'. Шипит и выделяет водород.')];
-  }else if(two.includes(el)){
-    return[1,el+(l=='water'?' + 2H₂O → '+el+'(OH)₂':l=='hcl'?' + 2HCl → '+el+'Cl₂':' + H₂SO₄ → '+el+'SO₄')+' + H₂↑. Идут пузырьки.'];
-  }else if(l!='water'){
-    if(acidM.includes(el))return[1,el+(l=='hcl'?' + 2HCl → '+el+'Cl₂':' + H₂SO₄ → '+el+'SO₄')+' + H₂↑. Идут пузырьки водорода.'];
-    if(el=='Al')return[1,(l=='hcl'?'2Al + 6HCl → 2AlCl₃':'2Al + 3H₂SO₄ → Al₂(SO₄)₃')+' + 3H₂↑'];
-  }else if(el=='Mg')return[0,'Магний с холодной водой реагирует очень медленно.'];
-  if(['Cu','Ag','Au','Pt'].includes(el))return[0,'Реакции нет: этот металл очень спокойный.'];
-  return[0,'Этот опыт Жорик пока не знает.'];
-}
 for(const k in L){
-  const b=document.createElement('button');b.textContent=L[k][0];
-  b.onclick=()=>{
-    if(!el){$('msg').textContent='Сначала положи элемент в колбу.';return}
-    const e=el;clean();el=e;$('met').textContent='⬤ '+e;
-    $('liq').style.background=L[k][1];$('liq').style.height='55%';
-    $('msg').textContent='Наливаем...';
-    timer=setTimeout(()=>{
-      const[p,t]=react(k);$('msg').textContent=t;bubbles(p*8);
-      if(k=='cu'&&p==1)$('met').style.color='#f84';
-      if(p==3){$('boom').textContent='💥';$('flask').className='shake';$('met').textContent='';navigator.vibrate?.(400);timer=setTimeout(()=>$('boom').textContent='🔥',700)}
-    },1100);
-  };
-  $('liqs').append(b);
+ const b=document.createElement('button');b.textContent=L[k][0];
+ b.onclick=()=>{
+  if(!el){$('msg').textContent='Сначала выбери элемент в таблице.';return}
+  const e=el;wash();el=e;$('in').textContent=e;pour(L[k][1]);
+  $('msg').textContent='Наливаем…';
+  timer=setTimeout(()=>show(...react(e,k)),700);
+ };
+ $('liqs').append(b);
 }
-[['Мел + соляная кислота','#dfd8',2,'CaCO₃ + 2HCl → CaCl₂ + H₂O + CO₂↑. Выходит углекислый газ.'],
-['Сода + уксус','#eee6',3,'NaHCO₃ + CH₃COOH → CH₃COONa + H₂O + CO₂↑. Много пены!'],
-['Щёлочь + фенолфталеин','#f0ac',0,'В щёлочи NaOH фенолфталеин становится малиновым.'],
-['Серная кислота + щёлочь','#8cf6',0,'H₂SO₄ + 2NaOH → Na₂SO₄ + 2H₂O. Это нейтрализация.'],
-['Купорос + щёлочь','#24cd',0,'CuSO₄ + 2NaOH → Cu(OH)₂↓ + Na₂SO₄. Голубой осадок.'],
-['Серная кислота + BaCl₂','#fffc',0,'H₂SO₄ + BaCl₂ → BaSO₄↓ + 2HCl. Белый осадок.'],
-['Горение метана CH₄','#0000',0,'CH₄ + 2O₂ → CO₂ + 2H₂O. Газ горит.','🔥']
-].forEach(([name,color,power,text,fire])=>{
-  const b=document.createElement('button');b.textContent=name;
-  b.onclick=()=>{
-    clean();$('liq').style.background=color;$('liq').style.height='55%';
-    $('msg').textContent=text;$('boom').textContent=fire||'';
-    bubbles(power*10);toFlask();
-  };
-  $('side').append(b);
+`Мел + соляная кислота|#dfda|1|CaCO₃ + 2HCl → CaCl₂ + H₂O + CO₂↑
+Сода + уксус, пена|#eeea|1|NaHCO₃ + CH₃COOH → CH₃COONa + H₂O + CO₂↑
+Фенолфталеин в щёлочи|#f0ac|2|Фенолфталеин стал малиновым!
+Лакмус в кислоте|#e33c|2|Лакмус в кислоте краснеет.
+Лакмус в щёлочи|#24dc|2|Лакмус в щёлочи синеет.
+Нейтрализация|#8cf8|2|H₂SO₄ + 2NaOH → Na₂SO₄ + 2H₂O
+Голубой осадок|#2ade|2|CuSO₄ + 2NaOH → Cu(OH)₂↓ + Na₂SO₄
+Бурый осадок|#a52e|2|FeCl₃ + 3NaOH → Fe(OH)₃↓ + 3NaCl
+Белый осадок|#fffd|2|BaCl₂ + H₂SO₄ → BaSO₄↓ + 2HCl
+Творожистый осадок|#eeee|2|AgNO₃ + NaCl → AgCl↓ + NaNO₃
+Жёлтый дождь|#fd0d|2|Pb(NO₃)₂ + 2KI → PbI₂↓ + 2KNO₃
+Кроваво-красный раствор|#900e|2|FeCl₃ + 3KSCN → Fe(SCN)₃ + 3KCl
+Йод и крахмал|#206e|2|Крахмал с йодом становится тёмно-синим.
+Слоновья паста|#fc8d|3|2H₂O₂ → 2H₂O + O₂↑ (с катализатором KI). Гора пены!
+Гремучий газ|#0000|3|2H₂ + O₂ → 2H₂O. Хлопок!
+Горение метана|#0000|3|CH₄ + 2O₂ → CO₂ + 2H₂O
+Горение магния|#0000|3|2Mg + O₂ → 2MgO. Ослепительный свет!
+Горение серы|#fe04|2|S + O₂ → SO₂`.split('\n').forEach(row=>{
+ const[name,c,p,text]=row.split('|');
+ const b=document.createElement('button');b.textContent=name;
+ b.onclick=()=>{wash();pour(c);show(+p,text)};
+ $('list').append(b);
 });
-$('clean').onclick=()=>{clean();$('msg').textContent='Колба чистая.'};
-for(let n=0;n<14;n++){const d=document.createElement('div');d.className='bg';const s=8+Math.random()*30;d.style.width=s+'px';d.style.height=s+'px';d.style.left=Math.random()*95+'%';d.style.animationDelay=-Math.random()*9+'s';document.body.append(d)}
+function tab(n){$('wrap').hidden=n!=1;$('list').hidden=n!=2;$('t1').className=n==1?'on':'';$('t2').className=n==2?'on':''}
+$('t1').onclick=()=>tab(1);$('t2').onclick=()=>tab(2);
+$('clean').onclick=()=>{wash();$('msg').textContent='Колба чистая. Мяу!'};
 </script>
 </body>
 </html>
