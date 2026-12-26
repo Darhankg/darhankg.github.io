@@ -13,17 +13,19 @@ button{font:inherit;border:0;border-radius:12px;padding:10px;background:#ffffff1
 button:active{transform:scale(.94)}
 #top{position:sticky;top:0;z-index:2;background:#160b3aee;margin:0 -8px;padding:6px 8px;border-radius:0 0 20px 20px}
 #stage{display:flex;align-items:flex-end;justify-content:space-around;height:130px}
-#cat{font-size:64px;position:relative}
+#hero{display:flex;align-items:flex-end}
+#hero svg{width:95px}
+#cat{font-size:34px}
 #flask{position:relative;width:100px;height:120px;border:3px solid #cff;border-radius:14px 14px 50px 50px;overflow:hidden}
 #liq{position:absolute;bottom:0;width:100%;height:0;transition:height .8s,background 1s}
 #in{position:absolute;bottom:14px;width:100%;text-align:center;font-weight:800;font-size:24px;text-shadow:0 0 5px #000}
 #flask i{position:absolute;bottom:4px;width:9px;height:9px;border:2px solid #fff;border-radius:50%;animation:up 1s linear infinite}
 @keyframes up{to{bottom:110px;opacity:0}}
 #fx{position:absolute;left:0;right:0;top:10px;text-align:center;font-size:80px;pointer-events:none}
-.shake{animation:sh .12s 12}
+.shake,#hero:has(.shake) svg{animation:sh .12s 12}
 @keyframes sh{50%{transform:translateX(9px) rotate(4deg)}}
-.jump{animation:jp .5s 3}
-@keyframes jp{50%{transform:translateY(-25px)}}
+.jump,#hero:has(.jump) svg{animation:jp .5s 3}
+@keyframes jp{50%{transform:translateY(-20px)}}
 #msg{background:#fff;color:#123;border-radius:14px;padding:8px 10px;margin-top:6px;min-height:62px;font-size:15px}
 #liqs{display:flex;gap:6px;overflow-x:auto;padding:6px 0}
 #liqs button{flex:none}
@@ -35,12 +37,40 @@ button:active{transform:scale(.94)}
 #tab button{padding:0;height:44px;color:#111;font-weight:800}
 #list button{display:block;width:100%;margin:6px 0;text-align:left}
 a{color:#7ff}
+@media(min-width:900px){
+main{max-width:1250px;display:grid;grid-template-columns:340px minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr;column-gap:20px;align-content:start}
+main>*{grid-column:2}
+#top{grid-column:1;grid-row:1/span 5;align-self:start;top:10px;margin:10px 0;padding:12px;border-radius:20px}
+#stage{height:200px}
+#hero svg{width:160px}
+#liqs{flex-wrap:wrap}
+#wrap p{display:none}
+#tab{grid-template-columns:repeat(18,minmax(0,1fr))}
+#tab button{height:auto;aspect-ratio:1;min-width:0;font-size:clamp(11px,1.1vw,16px)}
+#list:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:0 8px;align-content:start}
+}
 </style>
 </head>
 <body>
 <main>
 <div id="top">
-<div id="stage"><div id="cat">🐱</div><div id="flask"><div id="liq"></div><div id="in"></div></div></div>
+<div id="stage">
+<div id="hero">
+<svg viewBox="0 0 120 130">
+<path d="M30 40L32 5L55 22ZM90 40L88 5L65 22Z" fill="#f4a340"/>
+<circle cx="60" cy="45" r="32" fill="#f4a340"/>
+<path d="M28 130Q30 78 60 76Q90 78 92 130Z" fill="#fff"/>
+<path d="M46 79L60 105L74 79Z" fill="#f4a340"/>
+<path d="M46 79L60 105L74 79M60 105V130" fill="none" stroke="#99a" stroke-width="2"/>
+<circle cx="47" cy="42" r="4" fill="#222"/><circle cx="73" cy="42" r="4" fill="#222"/>
+<g fill="#7ee8ff55" stroke="#2bd" stroke-width="4"><rect x="34" y="31" width="25" height="21" rx="9"/><rect x="61" y="31" width="25" height="21" rx="9"/></g>
+<path d="M56 56H64L60 61Z" fill="#e66"/>
+<path d="M52 65Q56 69 60 62Q64 69 68 65M44 59L20 55M44 64L22 68M76 59L100 55M76 64L98 68" fill="none" stroke="#333" stroke-width="1.5"/>
+</svg>
+<div id="cat">🐱</div>
+</div>
+<div id="flask"><div id="liq"></div><div id="in"></div></div>
+</div>
 <div id="fx"></div>
 <div id="msg">Мяу! Нажми элемент, потом жидкость.</div>
 <div id="liqs"></div>
@@ -78,7 +108,7 @@ function color(z){
  return'#8fd694';
 }
 function wash(){
- clearTimeout(timer);el=null;$('in').textContent=$('fx').textContent='';$('in').style.color='';
+ clearTimeout(timer);el=null;$('in').textContent=$('fx').textContent='';
  $('liq').style.height=0;$('cat').textContent='🐱';$('cat').className=$('flask').className='';
  document.querySelectorAll('#flask i').forEach(b=>b.remove());
 }
@@ -94,7 +124,7 @@ function show(power,text){
  else timer=setTimeout(()=>$('fx').textContent='',1500);
 }
 function react(e,l){
- const acid={hcl:['HCl','Cl','Cl₂'],h2so4:['H₂SO₄','SO₄','SO₄'],ac:['CH₃COOH','CH₃COO','(CH₃COO)₂']}[l];
+ const acid={hcl:['HCl','Cl₂'],h2so4:['H₂SO₄','SO₄'],ac:['CH₃COOH','(CH₃COO)₂']}[l];
  if(has('He Ne Ar Kr Xe Rn Og',e))return[0,'Благородный газ: ни с кем не дружит, реакции нет.'];
  if(has('Li Na K Rb Cs',e)){
   if(l=='cu'||l=='ag')return[3,e+' бурно реагирует с водой раствора: выходит водород, выпадает осадок.'];
@@ -104,13 +134,13 @@ function react(e,l){
  if(has('Ca Sr Ba',e)){
   if(l=='water'||l=='naoh')return[1,e+' + 2H₂O → '+e+'(OH)₂ + H₂↑'];
   if(l=='h2so4')return[1,e+' + H₂SO₄ → '+e+'SO₄↓ + H₂↑. Осадок тормозит реакцию.'];
-  if(acid)return[1,e+' + 2'+acid[0]+' → '+e+acid[2]+' + H₂↑'];
+  if(acid)return[1,e+' + 2'+acid[0]+' → '+e+acid[1]+' + H₂↑'];
   return[2,e+' реагирует с раствором: пузырьки и осадок.'];
  }
  if(has('Mg Zn Fe Ni Sn',e)){
   if(l=='cu')return[2,e+' + CuSO₄ → '+e+'SO₄ + Cu. Появляется рыжая медь!'];
   if(l=='ag')return[2,e+' + 2AgNO₃ → '+e+'(NO₃)₂ + 2Ag. Растёт серебро!'];
-  if(acid)return[1,e+' + '+(l=='h2so4'?'':'2')+acid[0]+' → '+e+acid[2]+' + H₂↑'];
+  if(acid)return[1,e+' + '+(l=='h2so4'?'':'2')+acid[0]+' → '+e+acid[1]+' + H₂↑'];
   if(l=='hno3')return[2,e+' растворяется в азотной кислоте, выделяется газ.'];
   if(l=='naoh'&&e=='Zn')return[1,'Zn + 2NaOH + 2H₂O → Na₂[Zn(OH)₄] + H₂↑'];
   return[0,'Здесь реакция очень слабая или её нет.'];
