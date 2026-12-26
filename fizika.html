@@ -1,349 +1,292 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Физика с Жориком</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      font-family: Arial, sans-serif;
-      background: linear-gradient(180deg, #0a0a1a 0%, #0b2a5b 45%, #5bbcf0 100%);
-      background-attachment: fixed;
-      color: white;
-      text-align: center;
-      margin: 0;
-      padding: 8px;
-      min-height: 100vh;
-      overflow-x: hidden;
-    }
-    h1 { font-size: 24px; margin: 6px; text-shadow: 0 0 10px #5bbcf0; }
-    .layout { display: flex; justify-content: center; align-items: flex-start; gap: 12px; }
-    .side {
-      width: 190px;
-      background: rgba(0, 0, 0, 0.35);
-      border: 2px solid #5bbcf0;
-      border-radius: 15px;
-      padding: 10px;
-    }
-    .side h3 { margin: 4px 0 8px; color: #bfe8ff; font-size: 17px; }
-    button {
-      display: block;
-      width: 100%;
-      font-size: 16px;
-      padding: 12px 6px;
-      margin: 6px 0;
-      border: none;
-      border-radius: 12px;
-      background: #5bbcf0;
-      color: #0a0a1a;
-      cursor: pointer;
-      font-weight: bold;
-      touch-action: manipulation;
-    }
-    button:hover { background: #bfe8ff; }
-    .right button { background: #ff9f43; }
-    .right button:hover { background: #ffd08a; }
-    .top { max-width: 460px; margin: 0 auto 6px; }
-    .top .row { display: flex; gap: 6px; }
-    .top .row button { margin: 3px 0; }
-    .canvaswrap { width: 400px; max-width: 100%; }
-    canvas {
-      background: rgba(10, 20, 60, 0.55);
-      border: 2px solid #5bbcf0;
-      border-radius: 15px;
-      width: 100%;
-      height: auto;
-      display: block;
-    }
-    .info { font-size: 15px; margin: 4px; }
-    input[type=range] { width: 100%; height: 30px; }
-    a { color: #bfe8ff; font-size: 16px; }
-    .deco {
-      position: fixed;
-      pointer-events: none;
-      z-index: 0;
-      font-size: 34px;
-      opacity: 0.85;
-      animation: float 6s ease-in-out infinite;
-    }
-    @keyframes float {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-14px); }
-    }
-    .layout, h1, .top, p { position: relative; z-index: 1; }
-
-    .newton { max-width: 460px; margin: 10px auto; background: rgba(0,0,0,0.45);
-      border: 2px solid #5bbcf0; border-radius: 15px; padding: 10px; position: relative; z-index: 1; }
-    #mass, #lawtext { font-size: 15px; line-height: 1.4; }
-
-    /* ТЕЛЕФОН: сверху кот, ниже кнопки, страницу можно листать */
-    @media (max-width: 750px) {
-      body { padding: 4px; }
-      h1 { font-size: 18px; margin: 2px; }
-      .deco { font-size: 26px; opacity: 0.45; }
-      .top .row button { font-size: 14px; padding: 8px 2px; }
-      .top .info { margin: 2px; font-size: 14px; }
-      .layout { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-      .canvaswrap { grid-column: 1 / 3; grid-row: 1; width: 100%; }
-      canvas { height: 40vh; object-fit: contain; }
-      .left { grid-column: 1; grid-row: 2; }
-      .right { grid-column: 2; grid-row: 2; }
-      .side { width: 100%; padding: 6px; }
-      .side h3 { font-size: 13px; margin: 2px 0 4px; }
-      .side button { font-size: 13px; padding: 9px 2px; margin: 4px 0; }
-      .side .info { display: none; }
-      p { margin: 4px; }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Физика с Жориком</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: Arial, sans-serif; background: linear-gradient(180deg, #0a0a1a, #0b2a5b 45%, #5bbcf0); background-attachment: fixed; color: white; text-align: center; margin: 0; padding: 8px; min-height: 100vh; overflow-x: hidden; }
+  h1 { font-size: 24px; margin: 6px; text-shadow: 0 0 10px #5bbcf0; }
+  .layout { display: flex; justify-content: center; align-items: flex-start; gap: 12px; }
+  .side { width: 190px; background: rgba(0,0,0,0.35); border: 2px solid #5bbcf0; border-radius: 15px; padding: 10px; }
+  .side h3 { margin: 4px 0; color: #bfe8ff; font-size: 16px; }
+  button { display: block; width: 100%; font-size: 15px; padding: 10px 4px; margin: 5px 0; border: none; border-radius: 12px; background: #5bbcf0; color: #0a0a1a; cursor: pointer; font-weight: bold; touch-action: manipulation; }
+  .right button { background: #ff9f43; }
+  .top { max-width: 460px; margin: 0 auto 6px; }
+  .row { display: flex; gap: 6px; }
+  .canvaswrap { width: 400px; max-width: 100%; }
+  canvas { background: rgba(10,20,60,0.55); border: 2px solid #5bbcf0; border-radius: 15px; width: 100%; height: auto; display: block; }
+  #mass, #lawtext, .info { font-size: 15px; line-height: 1.4; margin: 4px; }
+  input[type=range] { width: 100%; height: 30px; }
+  a { color: #bfe8ff; }
+  .deco { position: fixed; pointer-events: none; z-index: 0; font-size: 34px; opacity: 0.85; animation: float 6s ease-in-out infinite; }
+  @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+  .layout, h1, .top, p { position: relative; z-index: 1; }
+  @media (max-width: 750px) {
+    body { padding: 4px; }
+    h1 { font-size: 18px; }
+    .deco { font-size: 26px; opacity: 0.45; }
+    .layout { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .canvaswrap { grid-column: 1 / 3; grid-row: 1; width: 100%; }
+    canvas { height: 40vh; object-fit: contain; }
+    .left { grid-column: 1; grid-row: 2; }
+    .right { grid-column: 2; grid-row: 2; }
+    .side { width: 100%; padding: 6px; }
+    .side button { font-size: 13px; }
+  }
+</style>
 </head>
 <body>
 
-  <span class="deco" style="top:3%; left:3%;">🚀</span>
-  <span class="deco" style="top:8%; right:4%; animation-delay:1s;">🛸</span>
-  <span class="deco" style="top:30%; left:1%; animation-delay:2s;">⭐</span>
-  <span class="deco" style="top:35%; right:1%; animation-delay:3s;">🌠</span>
-  <span class="deco" style="top:60%; left:2%; animation-delay:1.5s;">🪐</span>
-  <span class="deco" style="top:65%; right:2%; animation-delay:2.5s;">🌑</span>
-  <span class="deco" style="top:90%; left:8%; animation-delay:1s;">🧶</span>
-  <span class="deco" style="top:90%; right:8%; animation-delay:2s;">🐟</span>
+<span class="deco" style="top:3%;left:3%">🚀</span>
+<span class="deco" style="top:8%;right:4%;animation-delay:1s">🛸</span>
+<span class="deco" style="top:30%;left:1%;animation-delay:2s">⭐</span>
+<span class="deco" style="top:35%;right:1%;animation-delay:3s">🌠</span>
+<span class="deco" style="top:60%;left:2%;animation-delay:1.5s">🪐</span>
+<span class="deco" style="top:65%;right:2%;animation-delay:2.5s">🌑</span>
+<span class="deco" style="top:90%;left:8%;animation-delay:1s">🧶</span>
+<span class="deco" style="top:90%;right:8%;animation-delay:2s">🐟</span>
 
-  <h1>Физика с котом Жориком</h1>
+<h1>Физика с котом Жориком</h1>
 
-  <div class="top">
-    <div class="row">
-      <button onclick="setG(9.8, 'Земля')">🌍 Земля</button>
-      <button onclick="setG(1.6, 'Луна')">🌕 Луна</button>
-      <button onclick="setG(24.8, 'Юпитер')">🪐 Юпитер</button>
-      <button onclick="drop()">🐱 Бросить</button>
-    </div>
-    <div class="info">
-      <span id="place">Земля</span>, гравитация: <span id="gval">9.8</span>
-    </div>
-    <input type="range" id="slider" min="0" max="60" step="0.1" value="9.8">
+<div class="top">
+  <div class="row">
+    <button onclick="setG(9.8,'Земля')">🌍 Земля</button>
+    <button onclick="setG(1.6,'Луна')">🌕 Луна</button>
+    <button onclick="setG(24.8,'Юпитер')">🪐 Юпитер</button>
+    <button onclick="drop()">🐱 Бросить</button>
+  </div>
+  <div class="info"><span id="place">Земля</span>, гравитация: <span id="gval">9.8</span></div>
+  <input type="range" id="slider" min="0" max="60" step="0.1" value="9.8">
+</div>
+
+<div class="layout">
+  <div class="side left">
+    <h3>Помогает прыгать</h3>
+    <button onclick="spring = !spring; updateInfo()">🪗 Пружина</button>
+    <button onclick="trampoline = !trampoline; updateInfo()">🤸 Батут</button>
+    <button onclick="vy = -Math.sqrt(2 * g * scale * 250)">🦘 Прыжок!</button>
+    <div class="info" id="leftinfo">Пружина: выкл<br>Батут: выкл</div>
+    <h3>Масса Жорика</h3>
+    <button onclick="feed(1)">🐟 Накормить</button>
+    <button onclick="feed(-1)">🏃 Побегать</button>
+    <h3>Гравитация</h3>
+    <button onclick="setG(274,'Солнце')">☀️ Солнце</button>
+    <button onclick="setG(500,'Чёрная дыра')">🕳️ Чёрная дыра</button>
+    <button onclick="setG(150,'Нейтронная звезда')">💫 Нейтр. звезда</button>
   </div>
 
-  <div class="layout">
-
-    <div class="side left">
-      <h3>Помогает прыгать</h3>
-      <button onclick="toggleSpring()">🪗 Пружина</button>
-      <button onclick="toggleTrampoline()">🤸 Батут</button>
-      <button onclick="jump()">🦘 Прыжок!</button>
-      <div class="info" id="leftinfo">Пружина: выкл<br>Батут: выкл</div>
-      <h3>Масса Жорика</h3>
-      <button onclick="feed(1)">🐟 Накормить</button>
-      <button onclick="feed(-1)">🏃 Побегать</button>
-    </div>
-
-    <div class="canvaswrap">
-      <canvas id="c" width="400" height="480"></canvas>
-    </div>
-
-    <div class="side right">
-      <h3>Усилители гравитации</h3>
-      <button onclick="setG(274, 'Солнце')">☀️ Солнце</button>
-      <button onclick="setG(500, 'Чёрная дыра')">🕳️ Чёрная дыра</button>
-      <button onclick="setG(150, 'Нейтронная звезда')">💫 Нейтр. звезда</button>
-      <div class="info">Смотри, как Жорик втягивается!</div>
-    </div>
-
-  </div>
-
-  <div class="newton">
+  <div class="canvaswrap">
+    <canvas id="c" width="400" height="480"></canvas>
     <div id="mass"></div>
+    <div id="lawtext">Нажми на опыт, и Жорик покажет!</div>
+  </div>
+
+  <div class="side right">
     <h3>Законы Ньютона</h3>
     <button onclick="law(1)">1️⃣ Инерция</button>
     <button onclick="law(2)">2️⃣ Сила и масса</button>
-    <button onclick="law(3)">3️⃣ Действие и противодействие</button>
-    <div id="lawtext">Нажми на закон, и Жорик покажет!</div>
+    <button onclick="law(3)">3️⃣ Толчок</button>
+    <h3>Ещё опыты</h3>
+    <button onclick="law(4)">🧊 Трение</button>
+    <button onclick="law(5)">🕰️ Маятник</button>
+    <button onclick="law(6)">🌊 Вода (Архимед)</button>
   </div>
+</div>
 
-  <p><a href="index.html">Назад в меню</a></p>
+<p><a href="index.html">Назад в меню</a></p>
 
-  <script>
-    const canvas = document.getElementById('c');
-    const ctx = canvas.getContext('2d');
-    const slider = document.getElementById('slider');
-    const gval = document.getElementById('gval');
-    const place = document.getElementById('place');
-    const leftinfo = document.getElementById('leftinfo');
+<script>
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+const slider = document.getElementById('slider');
+const floor = 410, scale = 40;
+let g = 9.8, y = 40, vy = 0, x = 200, vx = 0;
+let mass = 4, demo = 0, t = 0, boxX = 0, boxV = 0;
+let spring = false, trampoline = false, stretch = 1;
+let last = performance.now();
 
-    let g = 9.8;
-    let y = 40;
-    let vy = 0;
-    const floor = 410;
-    const scale = 40;
-    let last = performance.now();
-    let spring = false;
-    let trampoline = false;
-    let stretch = 1;
+function show(id, text) { document.getElementById(id).innerHTML = text; }
 
-    let mass = 4;          // масса Жорика, кг
-    let x = 200, vx = 0;   // движение вбок
-    let demo = 0;          // какой закон показываем
-    let boxX = 0, boxV = 0;
+function updateInfo() {
+  show('leftinfo', 'Пружина: ' + (spring ? 'вкл' : 'выкл') + '<br>Батут: ' + (trampoline ? 'вкл' : 'выкл'));
+}
 
-    function showMass() {
-      document.getElementById('mass').textContent =
-        'Масса: ' + mass + ' кг. Вес: F = m × g = ' + (mass * g).toFixed(0) + ' Н';
+function showMass() {
+  show('mass', 'Масса: ' + mass + ' кг. Вес: F = m × g = ' + (mass * g).toFixed(0) + ' Н');
+}
+
+function feed(n) {
+  mass = Math.max(2, Math.min(20, mass + n));
+  showMass();
+  if (demo === 2 || demo === 3) law(demo);
+}
+
+function setG(value, name) {
+  g = value;
+  slider.value = Math.min(value, 60);
+  show('gval', value);
+  show('place', name);
+  showMass();
+  drop();
+}
+
+slider.addEventListener('input', function () {
+  g = parseFloat(slider.value);
+  show('gval', g.toFixed(1));
+  show('place', 'своя гравитация');
+  showMass();
+});
+
+function drop() {
+  y = 40; vy = 0; x = 200; vx = 0; demo = 0; stretch = 1;
+}
+
+function law(n) {
+  demo = n; t = 0; y = floor; vy = 0; vx = 0; x = 200; stretch = 1; boxV = 0;
+  let text = '';
+  if (n === 1) {
+    x = 60; vx = 280;
+    text = '<b>Первый закон Ньютона.</b> Если силы не действуют или уравновешены, тело покоится или движется равномерно по прямой.';
+  }
+  if (n === 2) {
+    x = 50;
+    text = '<b>Второй закон Ньютона.</b> a = F / m. Сила 80 Н, масса ' + mass + ' кг, ускорение ' + (80 / mass).toFixed(1) + ' м/с².';
+  }
+  if (n === 3) {
+    x = 170; boxX = 240; vx = -1200 / mass; boxV = 240;
+    text = '<b>Третий закон Ньютона.</b> Жорик толкает коробку (5 кг), а она толкает его с такой же силой в обратную сторону.';
+  }
+  if (n === 4) {
+    x = 50; vx = 350;
+    text = '<b>Трение.</b> Сила трения тормозит Жорика. Чем сильнее гравитация, тем быстрее он остановится.';
+  }
+  if (n === 5) {
+    text = '<b>Маятник.</b> Чем сильнее гравитация, тем быстрее качается. Масса на это не влияет.';
+  }
+  if (n === 6) {
+    y = 40;
+    text = '<b>Закон Архимеда.</b> Вода выталкивает тело вверх с силой, равной весу вытесненной воды.';
+  }
+  show('lawtext', text);
+}
+
+function squash() {
+  if (g >= 400) return 0.8;
+  if (g >= 200) return 0.7;
+  if (g >= 100) return 0.6;
+  if (g > 12) return Math.min(0.5, g * 0.01);
+  return g * 0.005;
+}
+
+function arrow(x1, x2, h, color) {
+  const d = x2 > x1 ? 14 : -14;
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.moveTo(x1, h); ctx.lineTo(x2, h);
+  ctx.moveTo(x2 - d, h - 10); ctx.lineTo(x2, h); ctx.lineTo(x2 - d, h + 10);
+  ctx.stroke();
+}
+
+function loop(now) {
+  const dt = Math.min((now - last) / 1000, 0.05);
+  last = now;
+  t += dt;
+
+  vy += g * scale * dt;
+  if (demo === 6 && y > 290) {
+    vy -= g * scale * 2 * Math.min(1, (y - 290) / 60) * dt;
+    vy *= 0.96;
+  }
+  y += vy * dt;
+
+  if (y > floor) {
+    y = floor;
+    const small = g * scale * dt * 1.5 + 20;
+    if (vy > small) stretch = 1 - Math.min(0.85, squash() * Math.sqrt(mass / 4));
+    const bounce = trampoline ? 1.05 : spring ? 1 : 0.6;
+    vy = -vy * bounce;
+    if (Math.abs(vy) < small) vy = 0;
+  }
+  const pressed = y >= floor && vy === 0 && g >= 100;
+  stretch += ((pressed ? 1 - squash() : 1) - stretch) * 0.15;
+
+  if (demo === 2) vx += (80 / mass) * scale * dt;
+  if (demo === 4) vx = Math.max(0, vx - 0.5 * g * scale * dt);
+  x += vx * dt;
+  if (demo === 1 && x > 430) x = -30;
+  if (demo !== 1 && (x > 365 || x < 35)) { x = Math.max(35, Math.min(365, x)); vx = 0; }
+  boxX = Math.min(365, boxX + boxV * dt);
+  if ((demo === 2 && x >= 365) || ((demo === 3 || demo === 4) && t > 2.5)) law(demo);
+
+  ctx.clearRect(0, 0, 400, 480);
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#0b2a5b';
+  ctx.fillRect(0, floor + 35, 400, 40);
+
+  if (trampoline) {
+    ctx.fillStyle = '#ff9f43';
+    ctx.fillRect(110, floor + 28, 180, 8);
+    ctx.fillStyle = '#bfe8ff';
+    ctx.fillRect(130, floor + 36, 6, 30);
+    ctx.fillRect(264, floor + 36, 6, 30);
+  }
+
+  if (spring) {
+    ctx.strokeStyle = '#bfe8ff';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    const top = Math.min(y + 40, floor + 35);
+    ctx.moveTo(x, top);
+    for (let i = 1; i <= 8; i++) {
+      ctx.lineTo(x + (i % 2 === 0 ? -18 : 18), top + (floor + 35 - top) * i / 8);
     }
+    ctx.stroke();
+  }
 
-    function feed(n) {
-      mass = Math.max(2, Math.min(20, mass + n));
-      showMass();
-      drop();
-    }
+  if (demo === 1) arrow(x - 30, x + 40, 300, '#7dff9a');
+  if (demo === 2) arrow(x - 110, x - 40, floor, '#ff9f43');
+  if (demo === 3) {
+    arrow(x, x - 70, 320, '#7dff9a');
+    arrow(boxX, boxX + 70, 320, '#ff9f43');
+    ctx.font = '50px Arial';
+    ctx.fillText('📦', boxX, floor + 30);
+  }
+  if (demo === 4 && vx > 0) arrow(x + 40, x - 30, 300, '#ff6b6b');
 
-    function law(n) {
-      y = floor; vy = 0; stretch = 1;
-      demo = n; boxV = 0;
-      let text = '';
-      if (n === 1) {
-        x = 60; vx = 150;
-        text = '<b>Первый закон.</b> Если силы не действуют или уравновешены, тело покоится или движется равномерно по прямой. Пол скользкий, трения нет, и Жорик едет не останавливаясь.';
-      }
-      if (n === 2) {
-        x = 60; vx = 0;
-        text = '<b>Второй закон.</b> a = F / m. Толкаем с силой 40 Н. Масса ' + mass + ' кг, ускорение ' + (40 / mass).toFixed(1) + ' м/с². Накорми Жорика и попробуй снова!';
-      }
-      if (n === 3) {
-        x = 170; boxX = 240;
-        vx = -600 / mass; boxV = 600 / 5;
-        text = '<b>Третий закон.</b> Жорик толкает коробку (5 кг), а коробка толкает Жорика с такой же силой в обратную сторону. Силы равны, но кто легче, тот отлетает быстрее.';
-      }
-      document.getElementById('lawtext').innerHTML = text;
-    }
+  let catX = x, catY = y + 30;
+  if (demo === 5) {
+    const a = 0.9 * Math.cos(Math.sqrt(g * scale * 3 / 300) * t);
+    catX = 200 + 300 * Math.sin(a);
+    catY = 60 + 300 * Math.cos(a);
+    y = floor; vy = 0;
+    ctx.strokeStyle = '#bfe8ff';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(200, 60);
+    ctx.lineTo(catX, catY - 30);
+    ctx.stroke();
+  }
 
-    function updateInfo() {
-      leftinfo.innerHTML =
-        'Пружина: ' + (spring ? 'вкл' : 'выкл') +
-        '<br>Батут: ' + (trampoline ? 'вкл' : 'выкл');
-    }
+  ctx.save();
+  ctx.translate(catX, catY);
+  ctx.scale(1 / stretch, stretch);
+  ctx.font = (48 + mass * 3) + 'px Arial';
+  ctx.fillStyle = 'white';
+  ctx.fillText('🐱', 0, 0);
+  ctx.restore();
 
-    function setG(value, name) {
-      g = value;
-      slider.value = Math.min(value, 60);
-      gval.textContent = value;
-      place.textContent = name;
-      showMass();
-      drop();
-    }
+  if (demo === 6) {
+    ctx.fillStyle = 'rgba(60,170,255,0.45)';
+    ctx.fillRect(0, 320, 400, 160);
+  }
 
-    slider.addEventListener('input', function () {
-      g = parseFloat(slider.value);
-      gval.textContent = g.toFixed(1);
-      place.textContent = 'своя гравитация';
-      showMass();
-    });
-
-    function drop() {
-      y = 40;
-      vy = 0;
-      stretch = 1;
-      x = 200; vx = 0; demo = 0;
-    }
-
-    function toggleSpring() {
-      spring = !spring;
-      updateInfo();
-    }
-
-    function toggleTrampoline() {
-      trampoline = !trampoline;
-      updateInfo();
-    }
-
-    function jump() {
-      vy = -Math.sqrt(2 * g * scale * 250);
-    }
-
-    // насколько сплющивается Жорик: 0 = совсем нет
-    function squash() {
-      if (g >= 400) return 0.8;                   // чёрная дыра
-      if (g >= 200) return 0.7;                   // Солнце
-      if (g >= 100) return 0.6;                   // нейтронная звезда
-      if (g > 12) return Math.min(0.5, g * 0.01); // Юпитер и сильнее
-      return g * 0.005;                           // Земля и Луна: чуть-чуть
-    }
-
-    function loop(now) {
-      let dt = (now - last) / 1000;
-      last = now;
-      if (dt > 0.05) dt = 0.05;
-
-      vy += g * scale * dt;
-      y += vy * dt;
-
-      let bounce = 0.6;
-      if (spring) bounce = 1.0;
-      if (trampoline) bounce = 1.05;
-
-      if (y > floor) {
-        y = floor;
-        const small = g * scale * dt * 1.5 + 20;
-        if (vy > small) stretch = 1 - Math.min(0.85, squash() * Math.sqrt(mass / 4));
-        vy = -vy * bounce;
-        if (Math.abs(vy) < small) vy = 0;
-      }
-
-      // при очень сильной гравитации Жорика прижимает к полу
-      const pressed = y >= floor && vy === 0 && g >= 100;
-      stretch += ((pressed ? 1 - squash() : 1) - stretch) * 0.15;
-
-      if (demo === 2) vx += (40 / mass) * scale * dt;
-      x += vx * dt;
-      if (demo === 1 && x > 430) x = -30;
-      if (demo !== 1 && (x > 365 || x < 35)) { x = Math.max(35, Math.min(365, x)); vx = 0; }
-      boxX = Math.min(365, boxX + boxV * dt);
-
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      ctx.fillStyle = '#0b2a5b';
-      ctx.fillRect(0, floor + 35, canvas.width, 40);
-
-      if (trampoline) {
-        ctx.fillStyle = '#ff9f43';
-        ctx.fillRect(110, floor + 28, 180, 8);
-        ctx.fillStyle = '#bfe8ff';
-        ctx.fillRect(130, floor + 36, 6, 30);
-        ctx.fillRect(264, floor + 36, 6, 30);
-      }
-
-      if (spring) {
-        ctx.strokeStyle = '#bfe8ff';
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        const sx = x;
-        const top = y + 40 < floor + 35 ? y + 40 : floor + 35;
-        const steps = 8;
-        for (let i = 0; i <= steps; i++) {
-          const yy = top + (floor + 35 - top) * (i / steps);
-          const xx = sx + (i % 2 === 0 ? -18 : 18);
-          if (i === 0) ctx.moveTo(sx, yy);
-          else ctx.lineTo(xx, yy);
-        }
-        ctx.stroke();
-      }
-
-      if (demo === 3) {
-        ctx.font = '50px Arial';
-        ctx.textAlign = 'center';
-        ctx.fillText('📦', boxX, floor + 30);
-      }
-
-      ctx.save();
-      ctx.translate(x, y + 30);
-      ctx.scale(1 / stretch, stretch);
-      ctx.font = (48 + mass * 3) + 'px Arial';
-      ctx.textAlign = 'center';
-      ctx.fillText('🐱', 0, 0);
-      ctx.restore();
-
-      requestAnimationFrame(loop);
-    }
-    showMass();
-    requestAnimationFrame(loop);
-  </script>
+  requestAnimationFrame(loop);
+}
+showMass();
+requestAnimationFrame(loop);
+</script>
 </body>
 </html>
