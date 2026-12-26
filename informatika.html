@@ -9,55 +9,75 @@ body{margin:0;background:#000;color:#b6ffb6;font:16px/1.4 monospace;text-align:c
 canvas{position:fixed;top:0;left:0;z-index:-1;opacity:.45}
 main{max-width:420px;margin:auto;padding:10px}
 h1{font-size:20px;color:#3f3}
-#keys{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-button,input,a{font:inherit;background:#021a02;color:#6f6;border:1px solid #3f3;border-radius:8px;padding:10px}
+#keys{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+button,input,a{font:inherit;background:#021a02;color:#6f6;border:1px solid #3f3;border-radius:8px;padding:8px}
 a{display:block;margin-top:8px;text-decoration:none}
 input{width:100%;box-sizing:border-box;margin:10px 0 8px}
 #out{background:#001200ee;border:1px solid #3f3;border-radius:8px;padding:10px;margin:10px 0;text-align:left}
+#out img{display:block;max-width:100%;margin-top:8px;border-radius:8px}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <main>
 <h1>&gt; Информатика с Жориком 🐱💻</h1>
-<div id="keys"></div>
-<input id="q" placeholder="Что такое RTX 5090?">
+<input id="q" placeholder="Спроси Жорика...">
 <button id="find">🔍 Искать</button>
 <div id="out">Мяу! Нажми кнопку или задай вопрос.</div>
 <button id="say">🔊 Слушать</button>
 <button id="stop">⏹️ Стоп</button>
-<a id="google" href="https://www.google.com" target="_blank">🌐 Искать в Google</a>
+<p></p>
+<div id="keys"></div>
 <a href="index.html">На главную</a>
 </main>
 <script>
 const $=id=>document.getElementById(id);
 const T={
 'Компьютер':'Это машина, которая считает, хранит и показывает информацию.',
+'Ноутбук':'Складной переносной компьютер: экран, клавиатура и батарея вместе.',
+'ПК':'Персональный компьютер. Обычно это системный блок, монитор, клавиатура и мышь.',
+'Системный блок':'Коробка, внутри которой находятся главные детали компьютера.',
 'Процессор':'Мозг компьютера. Он выполняет команды.',
-'Монитор':'Экран, на котором мы видим картинку.',
-'ПК':'Персональный компьютер: системный блок, монитор, клавиатура и мышь.',
+'Материнская плата':'Большая плата, которая соединяет все детали.',
 'Видеокарта':'Деталь, которая рисует картинку, особенно в играх.',
-'RTX':'Название видеокарт фирмы NVIDIA. Они умеют делать реалистичный свет и тени.',
-'RTX 5090':'Очень мощная видеокарта NVIDIA, вышла в 2025 году. У неё 32 ГБ видеопамяти. Нужна для игр, 3D и нейросетей.',
-'Память':'Оперативная память помнит, пока компьютер включён. Диск хранит и после выключения.'
+'Память':'Оперативная память помнит, пока компьютер включён.',
+'Жёсткий диск':'Хранит файлы даже после выключения. Вместо него часто ставят SSD, он быстрее.',
+'Блок питания':'Даёт деталям компьютера электричество.',
+'Кулер':'Вентилятор, который охлаждает детали.',
+'Монитор':'Экран, на котором мы видим картинку.',
+'Клавиатура':'Клавиши, которыми печатают буквы и цифры.',
+'Компьютерная мышка':'Ею двигают стрелку на экране и нажимают на кнопки. Эту мышку Жорик не ест!',
+'Колонки':'Из них идёт звук.',
+'Наушники':'Звук слышишь только ты.',
+'Микрофон':'Записывает голос.',
+'Веб-камера':'Снимает тебя для видеозвонков.',
+'Принтер':'Печатает текст и картинки на бумаге.'
 };
 function show(t){window.speechSynthesis?.cancel();$('out').textContent=t}
 for(const k in T){
   const b=document.createElement('button');b.textContent=k;
-  b.onclick=()=>show(k+'. '+T[k]);$('keys').append(b);
+  b.onclick=()=>{show(k+'. '+T[k]);$('out').scrollIntoView({block:'center'})};
+  $('keys').append(b);
+}
+function photo(){
+  show('Мяу! Ты нашёл пасхалку. Это я, Жорик!');
+  const i=new Image();i.src='zhorik.jpg';i.alt='Жорик';
+  i.onerror=()=>show('Фото пока не загружено.');
+  $('out').append(i);
 }
 async function find(){
   const q=$('q').value.toLowerCase().replace(/что такое|кто такой|\?/g,'').trim();
   if(!q)return;
-  $('google').href='https://www.google.com/search?q='+encodeURIComponent(q);
-  const k=Object.keys(T).find(k=>k.toLowerCase()==q);
+  if(['жорик','фото жорика','жорик фото'].includes(q))return photo();
+  const keys=Object.keys(T);
+  const k=keys.find(k=>k.toLowerCase()==q)||(q.length>3&&keys.find(k=>k.toLowerCase().includes(q)));
   if(k)return show(k+'. '+T[k]);
   show('Жорик ищет...');
   try{
     const r=await fetch('https://ru.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=1&prop=extracts&exintro&explaintext&exsentences=3&gsrsearch='+encodeURIComponent(q));
     const d=await r.json();
     const p=d.query&&Object.values(d.query.pages)[0];
-    show(p?p.title+'. '+p.extract:'Жорик не нашёл. Нажми «Искать в Google».');
+    show(p?p.title+'. '+p.extract:'Жорик не нашёл. Напиши по-другому.');
   }catch(e){show('Нет связи с интернетом.')}
 }
 $('find').onclick=find;
