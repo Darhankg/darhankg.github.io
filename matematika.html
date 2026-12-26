@@ -6,22 +6,32 @@
 <title>Математика с котом Жориком</title>
 <style>
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: Arial, sans-serif; background: linear-gradient(#0b1a5c, #1c3fa8); color: #fff; min-height: 100vh; text-align: center; padding: 16px; }
-  h1 { font-size: clamp(22px, 5vw, 36px); margin: 8px 0; }
-  .cat { font-size: clamp(90px, 25vw, 180px); line-height: 1; margin: 8px 0; }
+  body { margin: 0; font-family: "Trebuchet MS", Arial, sans-serif; background-color: #123c36;
+    background-image: linear-gradient(rgba(255,255,255,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.07) 1px, transparent 1px);
+    background-size: 32px 32px; color: #fff; min-height: 100vh; text-align: center; padding: 16px; }
+  h1 { font-size: clamp(22px, 5vw, 36px); margin: 8px 0; color: #ffe27a; }
+  .cat { font-size: clamp(90px, 25vw, 180px); line-height: 1; margin: 8px 0; cursor: pointer; }
   .bubble { display: inline-block; background: #fff; color: #222; padding: 12px 18px; border-radius: 18px; font-size: clamp(16px, 4vw, 22px); max-width: 95%; margin-bottom: 16px; }
-  .grid { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; max-width: 700px; margin: 0 auto; }
-  button { background: #ff9f1c; color: #3a2000; border: none; border-radius: 12px; padding: 12px 16px; font-size: clamp(15px, 4vw, 18px); cursor: pointer; min-width: 90px; }
-  button:hover { background: #ffb44d; }
-  .back { background: #5ec8f2; margin-top: 18px; }
-  .theory { background: rgba(255,255,255,0.12); border-radius: 14px; padding: 14px; max-width: 700px; margin: 16px auto; text-align: left; font-size: clamp(16px, 4vw, 20px); line-height: 1.5; }
+  .grid { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; max-width: 700px; margin: 0 auto; }
+  button { background: #ffd23f; color: #2b2100; border: 2px solid #fff3c4; border-radius: 14px; padding: 12px 16px; font: bold clamp(15px, 4vw, 18px) "Trebuchet MS", Arial, sans-serif; cursor: pointer; min-width: 100px; box-shadow: 0 5px 0 #b8860b; }
+  button:active { transform: translateY(4px); box-shadow: 0 1px 0 #b8860b; }
+  .grid button:nth-child(3n+2) { background: #ff9ecb; box-shadow: 0 5px 0 #b34c7d; }
+  .grid button:nth-child(3n) { background: #8ee3ff; box-shadow: 0 5px 0 #2f87a8; }
+  .back { background: #fff; margin-top: 22px; box-shadow: 0 5px 0 #8aa; }
+  .theory { background: #fffdf2; color: #1d2b28; border: 6px solid #a8743f; border-radius: 14px; padding: 16px; max-width: 700px; margin: 16px auto; text-align: left; font-size: clamp(16px, 4vw, 20px); line-height: 1.6; }
+  .theory button { display: block; margin-top: 14px; }
   .hidden { display: none; }
+  #sky { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+  #sky span { position: absolute; bottom: -40px; white-space: nowrap; opacity: .35; font-size: 20px; animation: up linear infinite; }
+  @keyframes up { to { transform: translateY(-115vh) rotate(8deg); } }
 </style>
 </head>
 <body>
 
+<div id="sky"></div>
+
 <h1>Математика с котом Жориком</h1>
-<div class="cat">🐱</div>
+<div class="cat" id="cat">🐱</div>
 <div class="bubble" id="say">Мяу! Будем изучать математику. Выбери свой класс!</div>
 
 <!-- Выбор класса -->
@@ -38,14 +48,27 @@
 <a href="index.html" style="color:#fff">Назад в меню</a>
 
 <script>
-// Здесь хранятся темы по классам. Новые классы добавляй по такому же образцу.
+// Темы по классам: "Название": ["Объяснение", "Задача", "Ответ"]
 const program = {
   7: {
-    "Проценты": "Процент — это одна сотая часть числа. 1% от 200 — это 2. Чтобы найти 25% от числа, умножь число на 0,25. Например, 25% от 80 = 80 × 0,25 = 20.",
-    "Дроби": "Дробь показывает часть целого. В дроби 3/4 число 3 — числитель, 4 — знаменатель. Чтобы сложить дроби с одинаковым знаменателем, складываем только числители: 1/5 + 2/5 = 3/5.",
-    "Дроби с остатком": "Неправильная дробь, например 7/3, можно записать как смешанное число: 7 делим на 3, получаем 2 и остаток 1. Значит 7/3 = 2 целых 1/3.",
-    "Уравнения": "Уравнение — это равенство с неизвестным числом. Чтобы решить x + 5 = 12, переносим 5 вправо с минусом: x = 12 − 5 = 7. Проверь: 7 + 5 = 12.",
-    "Степени": "Степень показывает, сколько раз число умножаем само на себя. 2 в кубе = 2 × 2 × 2 = 8. Квадрат числа 5 равен 25."
+    "Проценты": ["Процент — это одна сотая часть числа. 1% от 200 — это 2. Чтобы найти 25% от числа, умножь его на 0,25: 80 × 0,25 = 20.", "Найди 10% от 350.", "35"],
+    "Дроби": ["Дробь показывает часть целого. В дроби 3/4 число 3 — числитель, 4 — знаменатель. При одинаковых знаменателях складываем числители: 1/5 + 2/5 = 3/5.", "2/7 + 3/7 = ?", "5/7"],
+    "Дроби с остатком": ["Неправильную дробь 7/3 можно записать смешанным числом: 7 делим на 3, получаем 2 и остаток 1. Значит 7/3 = 2 целых 1/3.", "Запиши 11/4 смешанным числом.", "2 целых 3/4"],
+    "Уравнения": ["Уравнение — это равенство с неизвестным числом. x + 5 = 12, переносим 5 вправо с минусом: x = 12 − 5 = 7.", "Реши: 3x + 4 = 19", "x = 5"],
+    "Степени": ["Степень показывает, сколько раз число умножаем само на себя. 2³ = 2 × 2 × 2 = 8. 5² = 25.", "3⁴ = ?", "81"],
+    "Плюс и минус": ["Минус на минус даёт плюс: (−3) × (−4) = 12. Минус на плюс даёт минус: (−3) × 4 = −12.", "(−6) × (−7) = ?", "42"],
+    "Модуль": ["Модуль — это расстояние от числа до нуля. Он не бывает отрицательным: |−8| = 8, |8| = 8.", "|−15| + |4| = ?", "19"],
+    "Пропорции": ["Пропорция — равенство двух отношений: a/b = c/d. Произведения крест-накрест равны: a × d = b × c.", "x/6 = 2/3. Найди x.", "x = 4"],
+    "Одночлены": ["Одночлен — это произведение чисел и букв, например 3x²y. При умножении степени с одним основанием показатели складываются: x² × x³ = x⁵.", "2a × 5a² = ?", "10a³"],
+    "Многочлены": ["Многочлен — это сумма одночленов. Подобные слагаемые складываем: 3x + 5x = 8x. Скобки раскрываем: 2(x + 3) = 2x + 6.", "4(x − 2) + x = ?", "5x − 8"],
+    "Квадрат суммы и разности": ["(a + b)² = a² + 2ab + b². (a − b)² = a² − 2ab + b².", "(x + 3)² = ?", "x² + 6x + 9"],
+    "Разность квадратов": ["a² − b² = (a − b)(a + b). Это помогает быстро считать: 21² − 19² = 2 × 40 = 80.", "51² − 49² = ?", "200"],
+    "Линейная функция": ["Линейная функция: y = kx + b. Её график — прямая. k отвечает за наклон, b показывает, где прямая пересекает ось y.", "y = 2x + 1. Чему равен y при x = 4?", "9"],
+    "Системы уравнений": ["Система — это два уравнения с общими неизвестными. x + y = 10 и x − y = 2. Складываем их: 2x = 12, x = 6, y = 4.", "x + y = 9, x − y = 1. Найди x и y.", "x = 5, y = 4"],
+    "Углы": ["Смежные углы в сумме дают 180°. Вертикальные углы равны.", "Один смежный угол 70°. Чему равен другой?", "110°"],
+    "Треугольники": ["Сумма углов треугольника равна 180°. В равнобедренном треугольнике углы при основании равны.", "Два угла 50° и 60°. Найди третий.", "70°"],
+    "Периметр и площадь": ["Периметр прямоугольника: P = 2(a + b). Площадь: S = a × b.", "a = 6, b = 4. Найди P и S.", "P = 20, S = 24"],
+    "Среднее арифметическое": ["Сложи все числа и раздели на их количество: (4 + 6 + 8) / 3 = 6.", "Найди среднее чисел 3, 5, 10.", "6"]
   }
 };
 
@@ -55,6 +78,22 @@ const topicsBox = document.getElementById('topics');
 const theoryBox = document.getElementById('theory');
 let state = 'classes';
 let currentClass = null;
+
+// Всплывающие формулы и котики на фоне
+const signs = ['E = mc²', '(−)·(−) = (+)', 'a² + b² = c²', 'π ≈ 3,14', '2 + 2 = 4', '√16 = 4', 'x + 5 = 12', '∑', '÷', '×', '%', 'y = kx + b', '🐱', '🐾', '😺'];
+signs.forEach((s, i) => {
+  const e = document.createElement('span');
+  e.textContent = s;
+  e.style.left = (i * 37 % 85) + '%';
+  e.style.animationDuration = (14 + i % 6 * 3) + 's';
+  e.style.animationDelay = -(i * 2.3) + 's';
+  document.getElementById('sky').appendChild(e);
+});
+
+// Нажми на Жорика — он расскажет факт
+const facts = ['Мяу! Ноль — чётное число.', 'Мяу! Минус на минус — это плюс!', 'Мяу! У круга бесконечно много осей симметрии.', 'Мяу! 111 111 111 × 111 111 111 = 12345678987654321.'];
+let factNo = 0;
+document.getElementById('cat').onclick = () => { say.textContent = facts[factNo++ % facts.length]; };
 
 // Кнопки классов с 1 по 11 и университет
 for (let i = 1; i <= 11; i++) {
@@ -91,9 +130,15 @@ function openClass(c) {
 
 function openTopic(name) {
   state = 'theory';
+  const [text, task, answer] = program[currentClass][name];
   say.textContent = 'Слушай внимательно! Мяу!';
-  theoryBox.textContent = program[currentClass][name];
+  theoryBox.innerHTML = '<b>' + name + '</b><br>' + text + '<br><br><b>Проверь себя:</b> ' + task;
+  const b = document.createElement('button');
+  b.textContent = 'Показать ответ';
+  b.onclick = () => { b.textContent = 'Ответ: ' + answer; say.textContent = 'Мяу! Сошлось? Молодец, что решал!'; };
+  theoryBox.appendChild(b);
   theoryBox.classList.remove('hidden');
+  theoryBox.scrollIntoView({ behavior: 'smooth' });
 }
 
 function goBack() {
@@ -103,6 +148,7 @@ function goBack() {
     state = 'topics';
   } else if (state === 'topics') {
     topicsBox.classList.add('hidden');
+    theoryBox.classList.add('hidden');
     classesBox.classList.remove('hidden');
     say.textContent = 'Мяу! Будем изучать математику. Выбери свой класс!';
     state = 'classes';
