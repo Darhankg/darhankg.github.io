@@ -119,7 +119,7 @@ for(const k in L){
   $('liqs').append(b);
 }
 $('clean').onclick=()=>{clean();$('msg').textContent='Колба чистая.'};
-for(let n=0;n<14;n++){const d=document.createElement('div');d.className='bg';const s=8+Math.random()*30;d.style.cssText=width:${s}px;height:${s}px;left:${Math.random()*95}%;animation-delay:${-Math.random()*9}s;document.body.append(d)}
+for(let n=0;n<14;n++){const d=document.createElement('div');d.className='bg';const s=8+Math.random()*30;d.style.width=s+'px';d.style.height=s+'px';d.style.left=Math.random()*95+'%';d.style.animationDelay=-Math.random()*9+'s';document.body.append(d)}
 </script>
 </body>
 </html>
