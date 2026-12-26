@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ru" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Английский с Жориком</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;color:#fff;font:18px/1.4 system-ui,sans-serif;text-align:center;background:#0c4a6e;overflow-x:hidden}
+#bg{position:fixed;top:0;left:0;width:400%;height:100vh;height:100lvh;z-index:-1;background:linear-gradient(90deg,#0c4a6e,#2563eb,#7c3aed,#be185d,#0f766e,#2563eb);animation:slide 6s linear infinite alternate}
+@keyframes slide{to{transform:translateX(-75%)}}
+main{max-width:520px;margin:auto;padding:14px}
+a{color:#fff}
+svg{width:130px;animation:bob 1.5s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-8px) rotate(4deg)}}
+#say{background:#fff;color:#0c4a6e;border-radius:18px;padding:12px;margin:8px 0;white-space:pre-line}
+button{display:block;width:100%;margin:10px 0;padding:14px;font:inherit;font-weight:700;border:0;border-bottom:5px solid #0005;border-radius:16px;background:#fde047;color:#0c4a6e;cursor:pointer}
+.good{background:#4ade80}.bad{background:#f87171}
+.lock{opacity:.5}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<main>
+<a href="index.html">← На главную</a><br>
+<svg viewBox="0 0 120 110">
+<path d="M18 55L22 5L52 27ZM102 55L98 5L68 27Z" fill="#38bdf8"/>
+<ellipse cx="60" cy="62" rx="48" ry="42" fill="#38bdf8"/>
+<circle cx="42" cy="55" r="13" fill="#fff"/><circle cx="78" cy="55" r="13" fill="#fff"/>
+<circle cx="44" cy="57" r="7" fill="#123"/><circle cx="76" cy="57" r="7" fill="#123"/>
+<path d="M55 70H65L60 76Z" fill="#f472b6"/>
+<path d="M48 80Q54 87 60 78Q66 87 72 80" fill="none" stroke="#123" stroke-width="3"/>
+<path d="M60 100L40 91V109ZM60 100L80 91V109Z" fill="#fde047"/>
+</svg>
+<div id="say"></div>
+<div id="box"></div>
+</main>
+<script>
+const D={
+'🐱 Животные':'кот=cat,собака=dog,корова=cow,лошадь=horse,овца=sheep,мышь=mouse,птица=bird,рыба=fish',
+'🍎 Еда':'хлеб=bread,молоко=milk,вода=water,яблоко=apple,мясо=meat,яйцо=egg,чай=tea,суп=soup',
+'👨‍👩‍👦 Семья':'мама=mother,папа=father,брат=brother,сестра=sister,бабушка=grandmother,дедушка=grandfather,семья=family,друг=friend',
+'🏫 Школа':'школа=school,книга=book,ручка=pen,учитель=teacher,ученик=student,урок=lesson,класс=classroom,парта=desk',
+'👋 Фразы':'Привет=Hello,Пока=Goodbye,Спасибо=Thank you,Пожалуйста=Please,Извини=Sorry,Да=Yes,Нет=No,Доброе утро=Good morning'
+};
+const names=Object.keys(D);
+const $=id=>document.getElementById(id);
+const mix=a=>a.sort(()=>Math.random()-.5);
+let done=0,les,list,n,score;
+try{done=+localStorage.getItem('zhorikEng')||0}catch(e){}
+const say=t=>$('say').textContent=t;
+function btn(text,fn,cls){
+ const b=document.createElement('button');b.textContent=text;b.onclick=fn;b.className=cls||'';$('box').append(b);return b;
+}
+function speak(t){
+ if(!window.speechSynthesis)return;
+ speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.85;speechSynthesis.speak(u);
+}
+function home(text){
+ $('box').textContent='';say(text||'Hello! Давай учить английский. Иди по дорожке.');
+ names.forEach((k,i)=>{
+  const b=btn((i>done?'🔒 ':i<done?'✅ ':'⭐ ')+k,()=>i>done?say('Сначала пройди урок выше!'):start(i),i>done?'lock':'');
+  b.style.width='75%';b.style.marginLeft=[12,25,12,0,12][i]+'%';
+ });
+}
+function start(i){
+ les=i;list=mix(D[names[i]].split(',').map(p=>p.split('=')));n=score=0;ask();
+}
+function ask(){
+ $('box').textContent='';
+ const [ru,en]=list[n];let answered=false;
+ say((n+1)+' из '+list.length+'\nКак по-английски «'+ru+'»?');
+ const others=mix(list.filter(p=>p[1]!==en)).slice(0,2).map(p=>p[1]);
+ mix([en,...others]).forEach(a=>{
+  const b=btn(a,()=>{
+   if(answered)return;
+   answered=true;speak(en);
+   if(a===en){score++;b.className='good';say('Great! Мяу! 😻\n'+ru+' = '+en)}
+   else{b.className='bad';say('Не то 😿\n'+ru+' = '+en)}
+   btn('🔊 Послушать',()=>speak(en));
+   btn('Дальше',()=>++n<list.length?ask():end());
+  });
+ });
+}
+function end(){
+ const ok=score>=6;
+ if(ok){done=Math.max(done,les+1);try{localStorage.setItem('zhorikEng',done)}catch(e){}}
+ home(score+' из '+list.length+'. '+(ok?'Урок пройден! 🏆':'Нужно хотя бы 6. Попробуй ещё!'));
+}
+home();
+</script>
+</body>
+</html>
