@@ -19,8 +19,8 @@ h1{font-size:32px;text-shadow:0 2px 8px #0008}
 @media(min-width:700px){.menu{grid-template-columns:repeat(3,1fr)}}
 button{font-size:20px;padding:20px 6px;border:none;border-radius:15px;background:#f59e0b;color:#1e1b4b;cursor:pointer;box-shadow:0 5px 0 #92400e}
 button:hover{background:#fbbf24}
-.main{grid-column:1/-1;font-size:28px;font-weight:bold;padding:28px;background:#fde047}
-#passed{display:none;background:#5fd38d;box-shadow:0 5px 0 #1f7a4a}
+.main{grid-column:1/-1;font-size:26px;font-weight:bold;padding:26px;background:#fde047}
+.admin{grid-column:1/-1;background:#cbd5e1;box-shadow:0 5px 0 #475569}
 </style>
 </head>
 <body>
@@ -31,14 +31,15 @@ button:hover{background:#fbbf24}
 <div class="zhorik">🐱</div>
 <div class="phrase">Мяу! Выбирай, что будем изучать!</div>
 <div class="menu">
-<button class="main" onclick="location.href='test.html'">📝 Вступительный тест ЕГЭ Жорика 3000</button>
-<button class="main" id="passed" onclick="location.href='test.html'">✅ ЕГЭ Жорика 3000: вы прошли!</button>
+<button class="main" onclick="location.href='test.html'">📝 Вступительный тест</button>
+<button class="main" onclick="location.href='ege.html'">🎓 ЕГЭ Жорика 3000</button>
 <button onclick="location.href='matematika.html'">➗ Математика 📐</button>
 <button onclick="location.href='fizika.html'">🪐 Физика 🚀</button>
 <button onclick="location.href='himiya.html'">⚗️ Химия 🧪</button>
 <button onclick="location.href='informatika.html'">🖥️ Информатика 💾</button>
 <button onclick="location.href='programmirovanie.html'">🐍 Программирование 💻</button>
 <button onclick="location.href='english.html'">🇬🇧 Английский 🔤</button>
+<button class="admin" onclick="location.href='admin.html'">🔐 Админ</button>
 </div>
 </main>
 <script>
@@ -52,16 +53,6 @@ for(let i=0;i<30;i++){
  s.style.animationDelay=-Math.random()*4+'s';
  document.getElementById('stickers').append(s);
 }
-function checkPassed(){
- let ok=false;
- try{
-  const st=JSON.parse(localStorage.getItem('zhorik-ege-3000'));
-  ok=!!st&&st.done.every(n=>n>=3);
- }catch(e){}
- document.getElementById('passed').style.display=ok?'block':'none';
-}
-checkPassed();
-window.addEventListener('pageshow',checkPassed);
 </script>
 </body>
 </html>
