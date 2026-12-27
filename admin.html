@@ -5,21 +5,44 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Админ Жорика</title>
 <style>
-body{font-family:Arial,sans-serif;background:#1e1b4b;color:#fff;text-align:center;padding:16px}
-input,button{font-size:18px;padding:12px;margin:5px;border-radius:10px;border:0}
-button{background:#f2c94c;font-weight:bold;cursor:pointer}
-.row{background:#fff;color:#222;border-radius:10px;padding:10px;margin:8px auto;max-width:520px}
+body{margin:0;min-height:100vh;font-family:'Courier New',monospace;background:#000;color:#39ff14;text-align:center}
+canvas{position:fixed;inset:0;width:100%;height:100%;opacity:.35}
+main{position:relative;max-width:640px;margin:0 auto;padding:20px}
+h1{font-size:38px;text-shadow:0 0 12px #39ff14}
+a{color:#39ff14;font-size:24px;font-weight:bold}
+input,button{width:100%;box-sizing:border-box;font:bold 22px 'Courier New',monospace;padding:18px;margin:8px 0;border:2px solid #39ff14;border-radius:8px;background:#001a00;color:#39ff14}
+button{cursor:pointer;box-shadow:0 0 14px #39ff1488}
+button:hover{background:#39ff14;color:#000}
+#msg{font-size:24px}
+.row{border:2px solid #39ff14;background:#000c;border-radius:8px;padding:14px;margin:12px 0;font-size:20px}
 </style>
 </head>
 <body>
-<h1>🐱 Админ Жорика</h1>
+<canvas id="rain"></canvas>
+<main>
+<a href="index.html">⬅ На главную</a>
+<h1>💀 АДМИН ЖОРИКА 🐱</h1>
 <div id="login">
-<input id="mail" type="email" placeholder="Почта"><br>
-<input id="pass" type="password" placeholder="Пароль"><br>
-<button id="enter">Войти</button>
+<input id="mail" type="email" placeholder="> почта">
+<input id="pass" type="password" placeholder="> пароль">
+<button id="enter">ВЗЛОМАТЬ ВХОД</button>
 </div>
 <p id="msg"></p>
 <div id="list"></div>
+</main>
+<script>
+const c=document.getElementById('rain'),x=c.getContext('2d');
+c.width=innerWidth;c.height=innerHeight;
+const drops=Array(Math.ceil(c.width/18)).fill(0);
+setInterval(()=>{
+  x.fillStyle='rgba(0,0,0,.08)';x.fillRect(0,0,c.width,c.height);
+  x.fillStyle='#39ff14';x.font='16px monospace';
+  drops.forEach((y,i)=>{
+    x.fillText(Math.random()<.5?'0':'1',i*18,y*18);
+    drops[i]=y*18>c.height&&Math.random()>.97?0:y+1;
+  });
+},60);
+</script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
 import {getAuth,signInWithEmailAndPassword,setPersistence,inMemoryPersistence} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
@@ -38,14 +61,14 @@ let players={},banned={};
 
 function draw(){
   const all=Object.entries(players);
-  $('msg').textContent='Онлайн: '+all.filter(([id,p])=>p.online).length+'. Всего: '+all.length;
+  $('msg').textContent='🟢 ОНЛАЙН: '+all.filter(([id,p])=>p.online).length+' | ВСЕГО: '+all.length;
   $('list').innerHTML='';
   all.forEach(([id,p])=>{
     const row=document.createElement('div');
     row.className='row';
-    row.textContent=(p.online?'🟢 ':'⚪ ')+(p.nick||'без ника')+' | '+(p.result||'ещё не сдал')+' ';
+    row.textContent=(p.online?'🟢 ':'⚪ ')+(p.nick||'без ника')+' | '+(p.result||'ещё не сдал');
     const b=document.createElement('button');
-    b.textContent=banned[id]?'Разбанить':'Забанить';
+    b.textContent=banned[id]?'✅ РАЗБАНИТЬ':'🚫 ЗАБАНИТЬ';
     b.onclick=()=>banned[id]?remove(ref(db,'banned/'+id)):set(ref(db,'banned/'+id),true);
     row.append(b);
     $('list').append(row);
@@ -57,8 +80,8 @@ $('enter').onclick=async()=>{
   try{
     await setPersistence(auth,inMemoryPersistence);
     await signInWithEmailAndPassword(auth,$('mail').value.trim(),$('pass').value);
-  }catch(e){$('msg').textContent='⛔ Неверная почта или пароль';return;}
-  const no=()=>{$('msg').textContent='⛔ Ты не админ (проверь UID в правилах)';};
+  }catch(e){$('msg').textContent='⛔ ДОСТУП ЗАПРЕЩЁН';return;}
+  const no=()=>{$('msg').textContent='⛔ Ты не админ';};
   onValue(ref(db,'players'),s=>{$('login').hidden=true;players=s.val()||{};draw();},no);
   onValue(ref(db,'banned'),s=>{banned=s.val()||{};draw();},no);
 };
