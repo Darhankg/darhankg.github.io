@@ -92,4 +92,34 @@ signInAnonymously(getAuth(app)).then(({user})=>{
 }).catch(fail);
 </script>
 </body>
+ <script type="module">
+import {getApp} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
+import {getDatabase,ref,update} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-database.js";
+
+const app=getApp();
+let nick='';
+try{nick=localStorage.getItem('zhorik-nick')||'';}catch(e){}
+
+function send(){
+  const user=getAuth(app).currentUser;
+  if(user&&nick)update(ref(getDatabase(app),'players/'+user.uid),{nick})
+    .catch(e=>document.getElementById('net').textContent='Ошибка базы: '+(e.code||e.message));
+}
+onAuthStateChanged(getAuth(app),send);
+
+if(!nick){
+  const box=document.createElement('div');
+  box.style.cssText='position:fixed;inset:0;z-index:99;background:#1e1b4bee;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px;padding:20px';
+  box.innerHTML='<h2>🐱 Мяу! Напиши свой ник или имя</h2><input maxlength="20" style="font-size:22px;padding:14px;border-radius:12px;border:none;width:100%;max-width:320px"><button>Войти</button>';
+  document.body.append(box);
+  box.querySelector('button').onclick=()=>{
+    nick=box.querySelector('input').value.trim();
+    if(!nick)return;
+    try{localStorage.setItem('zhorik-nick',nick);}catch(e){}
+    send();
+    box.remove();
+  };
+}
+</script>
 </html>
