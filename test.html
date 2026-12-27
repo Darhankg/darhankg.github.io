@@ -1,27 +1,29 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" translate="no">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ЕГЭ Жорика 3000</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{min-height:100vh;font-family:Arial,sans-serif;color:#f4f1e8;background:#12261d;overflow-x:hidden}
-#chalk{position:fixed;inset:0;z-index:0;background:radial-gradient(circle at 30% 20%,#1d3b2d,#0d1b14 70%)}
-.formula{position:fixed;color:rgba(244,241,232,.18);font-size:22px;white-space:nowrap;animation:floatUp linear infinite;z-index:1;pointer-events:none;font-family:'Courier New',monospace}
+body{min-height:100vh;font-family:Arial,sans-serif;color:#f4f1e8;overflow-x:hidden}
+#chalk{position:fixed;inset:0;background:radial-gradient(2px 2px at 20px 30px,#fff,transparent),radial-gradient(1px 1px at 90px 80px,#ffe9a8,transparent),linear-gradient(160deg,#1b1450,#3b1d6e 55%,#0b0a26);background-size:130px 130px,170px 170px,100% 100%}
+.formula{position:fixed;top:0;color:rgba(244,241,232,.18);white-space:nowrap;animation:floatUp linear infinite;z-index:1;pointer-events:none;font-family:'Courier New',monospace}
 @keyframes floatUp{from{transform:translateY(110vh)}to{transform:translateY(-10vh)}}
-#app{position:relative;z-index:2;max-width:760px;margin:0 auto;padding:16px}
+#app{position:relative;z-index:2;max-width:760px;margin:0 auto;padding:60px 16px 16px}
+#back{position:fixed;top:10px;left:10px;z-index:9;background:#f2c94c;color:#222;padding:10px 16px;border-radius:12px;font-weight:bold;text-decoration:none}
 .screen{display:none}
-.screen.active{display:block;animation:fade .5s}
-@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-.card{background:rgba(10,20,15,.82);border:2px solid #d9d2b8;border-radius:16px;padding:18px;margin:14px 0}
+.screen.active{display:block}
+.card{background:rgba(25,18,70,.85);border:2px solid #d9d2b8;border-radius:16px;padding:18px;margin:14px 0}
 h1{font-size:30px;text-align:center;margin:10px 0}
 h2{font-size:22px;margin-bottom:10px}
 .btn{display:block;width:100%;padding:14px;margin:8px 0;border:none;border-radius:12px;background:#f2c94c;color:#222;font-size:18px;font-weight:bold;cursor:pointer}
-.btn:active{transform:scale(.97)}
 .btn.alt{background:#2d4f3d;color:#f4f1e8;border:2px solid #d9d2b8}
-.cat{font-size:90px;text-align:center;line-height:1}
-.say{background:#f4f1e8;color:#222;border-radius:14px;padding:12px 14px;margin:10px 0;font-size:17px;position:relative}
+.btn.ok{background:#5fd38d;color:#10261a}
+.btn.no{background:#ff7b7b;color:#2a0808}
+.cat{text-align:center}
+.cat svg{width:190px;height:190px}
+.say{background:#f4f1e8;color:#222;border-radius:14px;padding:12px 14px;margin:10px 0;font-size:17px}
 .door{height:220px;position:relative;overflow:hidden;border-radius:16px;border:2px solid #d9d2b8;background:#0d1b14}
 .door .l,.door .r{position:absolute;top:0;width:50%;height:100%;background:#7a4b22;transition:transform 1.6s}
 .door .l{left:0;border-right:3px solid #4a2c12}
@@ -30,7 +32,7 @@ h2{font-size:22px;margin-bottom:10px}
 .door.open .r{transform:translateX(100%)}
 .door .inside{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:70px}
 .desk{background:#a8742f;border-radius:12px;padding:14px;border-bottom:8px solid #6d4518}
-.paper{background:#fffdf3;color:#222;border-radius:6px;padding:14px;box-shadow:0 4px 10px rgba(0,0,0,.4);transform:rotate(-.6deg)}
+.paper{background:#fffdf3;color:#222;border-radius:6px;padding:14px}
 .progress{display:flex;gap:6px;margin:10px 0}
 .progress div{flex:1;height:12px;border-radius:6px;background:#2d4f3d}
 .progress div.done{background:#f2c94c}
@@ -38,6 +40,7 @@ h2{font-size:22px;margin-bottom:10px}
 </head>
 <body>
 <div id="chalk"></div>
+<a id="back" href="index.html">⬅ Назад</a>
 <div id="app">
 
 <div class="screen active" id="s-door">
@@ -48,8 +51,8 @@ h2{font-size:22px;margin-bottom:10px}
 
 <div class="screen" id="s-class">
   <div class="card">
-    <div class="cat">🐱🤓</div>
-    <div class="say" id="teacherSay">Здравствуй! Я кот-учитель. Сядь за парту, у нас пять частей.</div>
+    <div class="cat"><svg viewBox="0 0 200 200"><g fill="#eee"><circle cx="40" cy="75" r="28"/><circle cx="28" cy="110" r="24"/><circle cx="160" cy="75" r="28"/><circle cx="172" cy="110" r="24"/><circle cx="70" cy="45" r="24"/><circle cx="130" cy="45" r="24"/><circle cx="100" cy="38" r="24"/></g><path d="M52 75L55 18L95 55ZM148 75L145 18L105 55Z" fill="#f4a24c"/><circle cx="100" cy="110" r="62" fill="#f4a24c"/><g fill="#fff" stroke="#222" stroke-width="5"><circle cx="75" cy="95" r="22"/><circle cx="125" cy="95" r="22"/></g><path d="M97 95H103" stroke="#222" stroke-width="5"/><circle cx="78" cy="97" r="8"/><circle cx="122" cy="97" r="8"/><path d="M92 120H108L100 130Z" fill="#c0506a"/><path d="M88 141Q88 175 100 175Q112 175 112 141Z" fill="#ff6f8e"/><path d="M100 130V140M75 138Q100 150 125 138" stroke="#222" stroke-width="4" fill="none"/><path d="M100 135Q75 122 58 138Q80 132 100 138Q120 132 142 138Q125 122 100 135" fill="#eee"/></svg></div>
+    <div class="say" id="teacherSay">Здравствуй! Я кот Жорик, твой учитель. Садись за парту!</div>
   </div>
   <div class="desk"><div class="paper">
     <h2>Твой листочек</h2>
@@ -58,13 +61,19 @@ h2{font-size:22px;margin-bottom:10px}
   </div></div>
 </div>
 
-<div id="parts"></div>
+<div class="screen" id="s-quiz">
+  <div class="card">
+    <h2 id="qTitle"></h2>
+    <div class="say" id="qText"></div>
+    <div id="qOptions"></div>
+  </div>
+</div>
 
 </div>
 
 <script>
-var FORMULAS=['E=mc²','a²+b²=c²','H₂O','F=ma','x=(-b±√D)/2a','NaCl','π≈3.14','print("Привет")','2+2=4','C₆H₁₂O₆','v=s/t','<html>','sin²+cos²=1','Hello!'];
-function makeChalk(){
+var FORMULAS=['E=mc²','a²+b²=c²','H₂O','F=ma','NaCl','π≈3.14','print("Привет")','v=s/t','<html>','Hello!'];
+(function(){
   var n=window.innerWidth<600?8:16;
   for(var i=0;i<n;i++){
     var d=document.createElement('div');
@@ -76,67 +85,110 @@ function makeChalk(){
     d.style.animationDelay=(-Math.random()*30)+'s';
     document.body.appendChild(d);
   }
-}
-makeChalk();
+})();
 
-var done=[false,false,false,false,false,false];
-var PART_NAMES=['Химия','Математика','Информатика','Физика','Программирование','Английский'];
+// Вопросы: [вопрос, [ответы], номер правильного (с нуля)]
+var PARTS=[
+ ['Химия',[
+  ['Какая формула у воды?',['CO₂','H₂O','O₂'],1],
+  ['Каким знаком обозначают золото?',['Au','Ag','Fe'],0],
+  ['Какой газ растения поглощают при фотосинтезе?',['Азот','Кислород','Углекислый газ'],2]]],
+ ['Математика',[
+  ['Сколько будет 7 × 8?',['54','56','64'],1],
+  ['x + 5 = 12. Чему равен x?',['7','17','8'],0],
+  ['Сумма углов треугольника?',['90°','360°','180°'],2]]],
+ ['Информатика',[
+  ['Сколько бит в одном байте?',['10','8','4'],1],
+  ['Что из этого устройство ввода?',['Клавиатура','Монитор','Колонки'],0],
+  ['Чему равно двоичное число 101?',['3','101','5'],2]]],
+ ['Физика',[
+  ['В чём измеряют силу?',['В ваттах','В ньютонах','В метрах'],1],
+  ['Жорик пробежал 100 м за 20 с. Какая скорость?',['5 м/с','2 м/с','20 м/с'],0],
+  ['При скольких градусах кипит вода (обычное давление)?',['0 °C','50 °C','100 °C'],2]]],
+ ['Программирование',[
+  ['Что выведет print("Мяу") в Python?',['"print"','Мяу','Ничего'],1],
+  ['Что выведет print(2 + 3 * 2)?',['8','10','7'],0],
+  ['Каким словом начинают условие?',['for','def','if'],2]]],
+ ['Английский',[
+  ['Как переводится слово cat?',['Собака','Кот','Мышь'],1],
+  ['I ___ a student.',['am','is','are'],0],
+  ['Множественное число слова mouse?',['mouses','mouse','mice'],2]]]
+];
+var scores=[null,null,null,null,null,null];
+var part=0,num=0,right=0;
+function el(id){return document.getElementById(id);}
 
 function show(id){
   var all=document.querySelectorAll('.screen');
   for(var i=0;i<all.length;i++)all[i].classList.remove('active');
-  document.getElementById(id).classList.add('active');
+  el(id).classList.add('active');
   window.scrollTo(0,0);
 }
 
 function enterClass(){
-  document.getElementById('door').classList.add('open');
+  el('door').classList.add('open');
   setTimeout(function(){show('s-class');renderParts();},1700);
 }
 
-function renderParts(){
-  var p=document.getElementById('progress');
-  var list=document.getElementById('partsList');
-  p.innerHTML='';list.innerHTML='';
-  for(var i=0;i<PART_NAMES.length;i++){
-    var b=document.createElement('div');
-    if(done[i])b.className='done';
-    p.appendChild(b);
-    var btn=document.createElement('button');
-    btn.className='btn'+(done[i]?' alt':'');
-    btn.textContent=(done[i]?'✅ ':'')+'Часть '+(i+1)+': '+PART_NAMES[i];
-    (function(k){btn.onclick=function(){startPart(k);};})(i);
-    list.appendChild(btn);
-  }
+function addButton(box,text,cls,action){
+  var b=document.createElement('button');
+  b.className=cls;
+  b.textContent=text;
+  b.onclick=action;
+  box.appendChild(b);
+  return b;
 }
 
-function startPart(k){
-  alert('Часть «'+PART_NAMES[k]+'» добавим в следующем куске');
+function renderParts(){
+  el('progress').innerHTML='';
+  el('partsList').innerHTML='';
+  PARTS.forEach(function(p,i){
+    var bar=document.createElement('div');
+    var ready=scores[i]!==null;
+    if(ready)bar.className='done';
+    el('progress').appendChild(bar);
+    var text=(ready?'✅ ':'')+'Часть '+(i+1)+': '+p[0]+(ready?' ('+scores[i]+' из '+p[1].length+')':'');
+    addButton(el('partsList'),text,'btn'+(ready?' alt':''),function(){part=i;num=0;right=0;showQuestion();});
+  });
 }
-</script>
-  <style>
-#chalk{background:radial-gradient(2px 2px at 20px 30px,#fff,transparent),radial-gradient(1px 1px at 90px 80px,#ffe9a8,transparent),linear-gradient(160deg,#1b1450,#3b1d6e 55%,#0b0a26)!important;background-size:130px 130px,170px 170px,100% 100%!important}
-.card{background:rgba(25,18,70,.85)}
-#back{position:fixed;top:10px;left:10px;z-index:9;background:#f2c94c;color:#222;padding:10px 16px;border-radius:12px;font-weight:bold;text-decoration:none}
-#app{padding-top:60px}
-.cat svg{width:190px;height:190px}
-</style>
-<a id="back" href="index.html">⬅ Назад</a>
-<script>
-document.querySelector('#s-class .cat').innerHTML=
-'<svg viewBox="0 0 200 200">'+
-'<g fill="#eee"><circle cx="40" cy="75" r="28"/><circle cx="28" cy="110" r="24"/><circle cx="160" cy="75" r="28"/><circle cx="172" cy="110" r="24"/><circle cx="70" cy="45" r="24"/><circle cx="130" cy="45" r="24"/><circle cx="100" cy="38" r="24"/></g>'+
-'<path d="M52 75L55 18L95 55ZM148 75L145 18L105 55Z" fill="#f4a24c"/>'+
-'<circle cx="100" cy="110" r="62" fill="#f4a24c"/>'+
-'<g fill="#fff" stroke="#222" stroke-width="5"><circle cx="75" cy="95" r="22"/><circle cx="125" cy="95" r="22"/></g>'+
-'<path d="M97 95H103" stroke="#222" stroke-width="5"/>'+
-'<circle cx="78" cy="97" r="8"/><circle cx="122" cy="97" r="8"/>'+
-'<path d="M92 120H108L100 130Z" fill="#c0506a"/>'+
-'<path d="M88 141Q88 175 100 175Q112 175 112 141Z" fill="#ff6f8e"/>'+
-'<path d="M100 130V140M75 138Q100 150 125 138" stroke="#222" stroke-width="4" fill="none"/>'+
-'<path d="M100 135Q75 122 58 138Q80 132 100 138Q120 132 142 138Q125 122 100 135" fill="#eee"/>'+
-'</svg>';
-document.getElementById('teacherSay').textContent='Здравствуй! Я кот Жорик, твой учитель. Садись за парту!';
+
+function showQuestion(){
+  var q=PARTS[part][1][num];
+  el('qTitle').textContent=PARTS[part][0]+': вопрос '+(num+1)+' из '+PARTS[part][1].length;
+  el('qText').textContent=q[0];
+  el('qOptions').innerHTML='';
+  var buttons=q[1].map(function(text,i){
+    return addButton(el('qOptions'),text,'btn',function(){answer(buttons,i,q[2]);});
+  });
+  show('s-quiz');
+}
+
+function answer(buttons,chosen,correct){
+  buttons.forEach(function(b){b.disabled=true;});
+  buttons[correct].className='btn ok';
+  if(chosen===correct)right++;
+  else buttons[chosen].className='btn no';
+  addButton(el('qOptions'),'Дальше','btn alt',next);
+}
+
+function next(){
+  num++;
+  if(num<PARTS[part][1].length){showQuestion();return;}
+  scores[part]=right;
+  var total=0,count=0,finished=true;
+  scores.forEach(function(s,i){
+    count+=PARTS[i][1].length;
+    if(s===null)finished=false;else total+=s;
+  });
+  if(finished){
+    var praise=total>=15?'Отлично, ты принят! 🏆':total>=10?'Хорошо! Ещё чуть-чуть потренируйся.':'Давай повторим и попробуем ещё раз.';
+    el('teacherSay').textContent='Мяу! Твой результат: '+total+' из '+count+'. '+praise;
+  }else{
+    el('teacherSay').textContent='Часть готова! Выбирай следующую.';
+  }
+  renderParts();
+  show('s-class');
+}
 </script>
 </body>
 </html>
