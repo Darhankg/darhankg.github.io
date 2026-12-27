@@ -2,6 +2,11 @@ import {initializeApp} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-
 import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
 import {getDatabase,ref,onValue,onDisconnect,update,remove,runTransaction} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-database.js";
 
+// История обновлений: новая версия всегда сверху
+const HISTORY=[
+ ['1.0','• Запуск сайта с котом Жориком\n• Вступительный тест и ЕГЭ Жорика 3000\n• Замочек на ЕГЭ\n• Ники и смена ника\n• Бан из админки\n• Фильтр плохих слов\n• Видно, кто в сети']
+];
+
 const app=initializeApp({
   apiKey:"AIzaSyCp_zGkwGkVEIopKGK-yV0HDoKIQLcVLHY",
   authDomain:"zhorik-school.firebaseapp.com",
@@ -80,11 +85,31 @@ async function check(){
     change();
   }catch(e){alert('Ошибка: '+e.message);}
 }
-const btn=document.createElement('button');
-btn.textContent='✏️ Сменить ник';
-btn.style.cssText='position:fixed;left:10px;bottom:10px;z-index:90;width:auto;padding:12px;font-size:16px;border-radius:12px';
-btn.onclick=change;
-document.body.append(btn);
+
+// Окошко обновлений
+function news(){
+  const back=document.createElement('div');
+  back.style.cssText='position:fixed;inset:0;z-index:95;background:#000b;display:flex;align-items:center;justify-content:center;padding:20px';
+  const box=document.createElement('div');
+  box.style.cssText='background:#fffdf3;color:#222;border-radius:16px;padding:18px;width:100%;max-width:420px;max-height:75vh;overflow:auto;text-align:left;font:18px Arial;white-space:pre-line';
+  box.textContent='📢 Обновления\n\n'+HISTORY.map(([v,t])=>'Версия '+v+'\n'+t).join('\n\n');
+  const close=document.createElement('button');
+  close.textContent='Закрыть';
+  close.style.cssText='display:block;width:100%;margin-top:15px;padding:12px;font-size:18px;border-radius:12px';
+  close.onclick=()=>back.remove();
+  box.append(close);
+  back.append(box);
+  document.body.append(back);
+}
+function corner(text,side,action){
+  const b=document.createElement('button');
+  b.textContent=text;
+  b.style.cssText='position:fixed;bottom:10px;z-index:90;width:auto;padding:12px;font-size:16px;border-radius:12px;'+side+':10px';
+  b.onclick=action;
+  document.body.append(b);
+}
+corner('✏️ Сменить ник','left',change);
+corner('📢 Версия '+HISTORY[0][0],'right',news);
 fill();
 onAuthStateChanged(getAuth(app),check);
 document.addEventListener('click',()=>setTimeout(check,100));
