@@ -58,7 +58,7 @@ for(let i=0;i<30;i++){
 const ege=document.getElementById('ege');
 function lock(){
  let ok=false;
- try{ok=localStorage.getItem('testPassed')==='1';}catch(e){}
+ try{ok=JSON.parse(localStorage.getItem('zhorik-ege-3000')).done.every(n=>n>=3);}catch(e){}
  ege.textContent=(ok?'🎓':'🔒')+' ЕГЭ Жорика 3000';
  ege.classList.toggle('locked',!ok);
  ege.onclick=()=>ok?location.href='ege.html':alert('Мяу! Сначала пройди вступительный тест 🐾');
