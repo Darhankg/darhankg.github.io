@@ -1,6 +1,6 @@
 import {initializeApp} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
 import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
-import {getDatabase,ref,onValue,onDisconnect,update,runTransaction} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-database.js";
+import {getDatabase,ref,onValue,onDisconnect,update,remove,runTransaction} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-database.js";
 
 const app=initializeApp({
   apiKey:"AIzaSyCp_zGkwGkVEIopKGK-yV0HDoKIQLcVLHY",
@@ -60,9 +60,12 @@ async function change(){
   const nick=(prompt('Напиши новый ник:',saved())||'').trim();
   if(!nick)return;
   if(wrong(nick)){alert('Мяу! Такой ник нельзя');return;}
+  const old=saved().toLowerCase();
   try{
     if(!await claim(nick)){alert('Этот ник уже занят 🐾');return;}
     checked=nick;store(nick);fill();
+    if(old&&old!==nick.toLowerCase()&&!wrong(old))
+      await remove(ref(db,'nicks/'+old)).catch(()=>alert('Старый ник не освободился, проверь правила'));
     alert('Твой ник: '+nick);
   }catch(e){alert('Ошибка: '+e.message);}
 }
