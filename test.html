@@ -97,4 +97,38 @@ function addButton(box,text,cls,action){
 }
 function renderParts(){
   el('partsList').innerHTML='';
-  var tot
+  var total=0,finished=0;
+  PARTS.forEach(function(p,i){
+    var ready=state.done[i]>=3;
+    total+=state.right[i];
+    if(ready)finished++;
+    addButton(el('partsList'),(ready?'✅ ':'')+p[0]+(ready?' ('+state.right[i]+' из 3)':''),'btn'+(ready?' alt':''),function(){part=i;showQuestion();}).disabled=ready;
+  });
+  el('teacherSay').textContent=finished===6?'Мяу! Тест пройден: '+total+' из 18. Теперь тебе открыт ЕГЭ Жорика 3000!':'Пройди все шесть частей. Попытка только одна!';
+}
+function showQuestion(){
+  var num=state.done[part],q=PARTS[part][1][state.q[part][num]];
+  el('qTitle').textContent=PARTS[part][0]+': вопрос '+(num+1)+' из 3';
+  el('qText').textContent=q[0];
+  el('qOptions').innerHTML='';
+  var buttons={};
+  shuffle([1,2,3]).forEach(function(i){
+    buttons[i]=addButton(el('qOptions'),q[i],'btn',function(){answer(buttons,i);});
+  });
+  show('s-quiz');
+}
+function answer(buttons,chosen){
+  Object.keys(buttons).forEach(function(k){buttons[k].disabled=true;});
+  buttons[1].className='btn ok';
+  if(chosen===1)state.right[part]++;
+  else buttons[chosen].className='btn no';
+  state.done[part]++;
+  save();
+  addButton(el('qOptions'),'Дальше','btn alt',function(){
+    if(state.done[part]<3){showQuestion();return;}
+    renderParts();show('s-class');
+  });
+}
+</script>
+</body>
+</html>
