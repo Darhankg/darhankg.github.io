@@ -43,6 +43,7 @@ button:hover{background:#39ff14;color:#000}
 <div id="list"></div>
 <h2>📡 Лента событий</h2>
 <div id="log" class="box"></div>
+<button id="exit">ВЫЙТИ ИЗ СИСТЕМЫ</button>
 </div>
 </main>
 <script>
@@ -61,7 +62,7 @@ setInterval(()=>document.getElementById('clock').textContent=new Date().toLocale
 </script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
-import {getAuth,signInWithEmailAndPassword,setPersistence,inMemoryPersistence} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
+import {getAuth,signInWithEmailAndPassword,setPersistence,browserSessionPersistence,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
 import {getDatabase,ref,onValue,set,remove} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-database.js";
 
 const app=initializeApp({
@@ -73,7 +74,7 @@ const app=initializeApp({
 },"admin");
 const auth=getAuth(app),db=getDatabase(app);
 const $=id=>document.getElementById(id);
-let players={},banned={},old=null;
+let players={},banned={},old=null,started=false;
 
 function log(text){
   const line=document.createElement('div');
@@ -126,19 +127,32 @@ function draw(){
 }
 $('find').oninput=draw;
 
-$('enter').onclick=async()=>{
-  $('msg').textContent='Проверяю…';
-  try{
-    await setPersistence(auth,inMemoryPersistence);
-    await signInWithEmailAndPassword(auth,$('mail').value.trim(),$('pass').value);
-  }catch(e){$('msg').textContent='⛔ ДОСТУП ЗАПРЕЩЁН';return;}
-  const no=()=>{$('msg').textContent='⛔ Ты не админ';};
+function start(){
+  if(started)return;
+  started=true;
+  const no=()=>{
+    started=false;
+    signOut(auth);
+    $('panel').hidden=true;$('login').hidden=false;
+    $('msg').textContent='⛔ Ты не админ';
+  };
   onValue(ref(db,'players'),s=>{
     $('login').hidden=true;$('panel').hidden=false;$('msg').textContent='';
     players=s.val()||{};events();draw();
   },no);
   onValue(ref(db,'banned'),s=>{banned=s.val()||{};draw();},no);
+}
+
+onAuthStateChanged(auth,user=>{if(user)start();});
+
+$('enter').onclick=async()=>{
+  $('msg').textContent='Проверяю…';
+  try{
+    await setPersistence(auth,browserSessionPersistence);
+    await signInWithEmailAndPassword(auth,$('mail').value.trim(),$('pass').value);
+  }catch(e){$('msg').textContent='⛔ ДОСТУП ЗАПРЕЩЁН';}
 };
+$('exit').onclick=async()=>{await signOut(auth);location.reload();};
 </script>
 </body>
 </html>
