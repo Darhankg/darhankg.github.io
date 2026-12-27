@@ -21,6 +21,7 @@ button{font-size:20px;padding:20px 6px;border:none;border-radius:15px;background
 button:hover{background:#fbbf24}
 .main{grid-column:1/-1;font-size:26px;font-weight:bold;padding:26px;background:#fde047}
 .admin{grid-column:1/-1;background:#cbd5e1;box-shadow:0 5px 0 #475569}
+.locked{filter:grayscale(1);opacity:.7}
 </style>
 </head>
 <body>
@@ -32,7 +33,7 @@ button:hover{background:#fbbf24}
 <div class="phrase">Мяу! Выбирай, что будем изучать!</div>
 <div class="menu">
 <button class="main" onclick="location.href='test.html'">📝 Вступительный тест</button>
-<button class="main" onclick="location.href='ege.html'">🎓 ЕГЭ Жорика 3000</button>
+<button class="main" id="ege">🎓 ЕГЭ Жорика 3000</button>
 <button onclick="location.href='matematika.html'">➗ Математика 📐</button>
 <button onclick="location.href='fizika.html'">🪐 Физика 🚀</button>
 <button onclick="location.href='himiya.html'">⚗️ Химия 🧪</button>
@@ -41,6 +42,7 @@ button:hover{background:#fbbf24}
 <button onclick="location.href='english.html'">🔤 Английский 🔤</button>
 <button class="admin" onclick="location.href='admin.html'">🔐 Админ</button>
 </div>
+<p id="net"></p>
 </main>
 <script>
 const icons=['🐱','😺','🪐','🐈','😻','🚀','🐾','😸','⚗️','🧪','🖥️','🐈‍⬛','💾','🐍','💻','➗','📐','🔤'];
@@ -53,6 +55,41 @@ for(let i=0;i<30;i++){
  s.style.animationDelay=-Math.random()*4+'s';
  document.getElementById('stickers').append(s);
 }
+const ege=document.getElementById('ege');
+function lock(){
+ let ok=false;
+ try{ok=localStorage.getItem('testPassed')==='1';}catch(e){}
+ ege.textContent=(ok?'🎓':'🔒')+' ЕГЭ Жорика 3000';
+ ege.classList.toggle('locked',!ok);
+ ege.onclick=()=>ok?location.href='ege.html':alert('Мяу! Сначала пройди вступительный тест 🐾');
+}
+lock();
+addEventListener('pageshow',lock);
+</script>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+import {getAuth,signInAnonymously} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
+import {getDatabase,ref,onValue,onDisconnect,update} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-database.js";
+
+const app=initializeApp({
+  apiKey:"AIzaSyCp_zGkwGkVEIopKGK-yV0HDoKIQLcVLHY",
+  authDomain:"zhorik-school.firebaseapp.com",
+  databaseURL:"https://zhorik-school-default-rtdb.firebaseio.com",
+  projectId:"zhorik-school",
+  appId:"1:406785385341:web:e48fa5e7c2cc34e7846214"
+});
+const db=getDatabase(app);
+const fail=e=>document.getElementById('net').textContent='Ошибка базы: '+(e.code||e.message);
+
+signInAnonymously(getAuth(app)).then(({user})=>{
+  const me=ref(db,'players/'+user.uid);
+  onValue(ref(db,'.info/connected'),s=>{
+    if(!s.val())return;
+    onDisconnect(me).update({online:false})
+      .then(()=>update(me,{online:true}))
+      .catch(fail);
+  });
+}).catch(fail);
 </script>
 </body>
 </html>
