@@ -99,5 +99,6 @@ login.then(me=>{onDisconnect(me).update({online:false});return update(me,{online
 addEventListener('done',e=>send(e.detail));
 try{const r=JSON.parse(localStorage.getItem('zhorik-exam'));if(r)send(r);}catch(e){}
 </script>
+ <script type="module" src="zhorik.js"></script>
 </body>
 </html>
