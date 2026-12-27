@@ -3,132 +3,55 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Вступительный тест ЕГЭ Жорика 3000</title>
+<title>Администрация Жорика</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{min-height:100vh;font-family:Arial,sans-serif;color:#f4f1e8;overflow-x:hidden}
-#chalk{position:fixed;inset:0;background:radial-gradient(2px 2px at 20px 30px,#fff,transparent),radial-gradient(1px 1px at 90px 80px,#ffe9a8,transparent),linear-gradient(160deg,#1b1450,#3b1d6e 55%,#0b0a26);background-size:130px 130px,170px 170px,100% 100%}
-.formula{position:fixed;top:0;color:rgba(244,241,232,.18);white-space:nowrap;animation:floatUp linear infinite;z-index:1;pointer-events:none;font-family:'Courier New',monospace}
-@keyframes floatUp{from{transform:translateY(110vh)}to{transform:translateY(-10vh)}}
-#app{position:relative;z-index:2;max-width:760px;margin:0 auto;padding:60px 16px 16px}
-#back{position:fixed;top:10px;left:10px;z-index:9;background:#f2c94c;color:#222;padding:10px 16px;border-radius:12px;font-weight:bold;text-decoration:none}
-.screen{display:none}
-.screen.active{display:block}
-.card{background:rgba(25,18,70,.85);border:2px solid #d9d2b8;border-radius:16px;padding:18px;margin:14px 0}
-h1{font-size:30px;text-align:center;margin:10px 0}
-h2{font-size:22px;margin-bottom:10px}
-.btn{display:block;width:100%;padding:14px;margin:8px 0;border:none;border-radius:12px;background:#f2c94c;color:#222;font-size:18px;font-weight:bold;cursor:pointer}
-.btn.alt{background:#2d4f3d;color:#f4f1e8;border:2px solid #d9d2b8}
-.btn.ok{background:#5fd38d;color:#10261a}
-.btn.no{background:#ff7b7b;color:#2a0808}
-.cat{text-align:center;font-size:90px}
-.say{background:#f4f1e8;color:#222;border-radius:14px;padding:12px 14px;margin:10px 0;font-size:17px}
-.door{height:220px;position:relative;overflow:hidden;border-radius:16px;border:2px solid #d9d2b8;background:#0d1b14}
-.door .l,.door .r{position:absolute;top:0;width:50%;height:100%;background:#7a4b22;transition:transform 1.6s}
-.door .l{left:0;border-right:3px solid #4a2c12}
-.door .r{right:0}
-.door.open .l{transform:translateX(-100%)}
-.door.open .r{transform:translateX(100%)}
-.door .inside{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:70px}
-.desk{background:#a8742f;border-radius:12px;padding:14px;border-bottom:8px solid #6d4518}
-.paper{background:#fffdf3;color:#222;border-radius:6px;padding:14px}
+body{margin:0;min-height:100vh;font-family:'Courier New',monospace;background:#000;color:#39ff14;text-align:center}
+canvas{position:fixed;inset:0;width:100%;height:100%;opacity:.35}
+main{position:relative;max-width:960px;margin:0 auto;padding:16px}
+[hidden]{display:none!important}
+h1{font-size:32px;text-shadow:0 0 12px #39ff14;overflow-wrap:anywhere}
+h2{font-size:24px;margin:28px 0 8px;text-align:left}
+a{color:#39ff14;font-size:22px;font-weight:bold}
+input,button{width:100%;box-sizing:border-box;font:bold 20px 'Courier New',monospace;padding:16px;margin:8px 0;border:2px solid #39ff14;border-radius:8px;background:#001a00;color:#39ff14}
+button{cursor:pointer;box-shadow:0 0 14px #39ff1488}
+button:hover{background:#39ff14;color:#000}
+#clock{font-size:44px;font-weight:bold}
+#msg{font-size:22px}
+#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.box,.row{border:2px solid #39ff14;background:#000d;border-radius:8px;padding:14px}
+.box b{display:block;font-size:52px}
+.row{margin:10px 0;font-size:20px;overflow-wrap:anywhere}
+#log{height:200px;overflow:auto;text-align:left;font-size:16px}
 </style>
 </head>
 <body>
-<div id="chalk"></div>
-<a id="back" href="index.html">⬅ Назад</a>
-<div id="app">
-<div class="screen active" id="s-door">
-  <h1>Вступительный тест ЕГЭ Жорика 3000</h1>
-  <div class="door" id="door"><div class="inside">🏫🐱</div><div class="l"></div><div class="r"></div></div>
-  <button class="btn" onclick="enterClass()">Войти в класс</button>
+<canvas id="rain"></canvas>
+<main>
+<a href="index.html">⬅ На главную</a>
+<h1>💀 АДМИНИСТРАЦИЯ ЖОРИКА 🐱</h1>
+<div id="clock"></div>
+<div id="login">
+<input id="mail" type="email" placeholder="> почта">
+<input id="pass" type="password" placeholder="> пароль">
+<button id="enter">ВОЙТИ В СИСТЕМУ</button>
 </div>
-<div class="screen" id="s-class">
-  <div class="card"><div class="cat">🐱🤓</div><div class="say" id="teacherSay"></div></div>
-  <div class="desk"><div class="paper"><h2>Твой листочек</h2><div id="partsList"></div></div></div>
+<p id="msg"></p>
+<div id="panel" hidden>
+<div id="stats"></div>
+<h2>👥 Ученики</h2>
+<input id="find" placeholder="> поиск по нику">
+<div id="list"></div>
+<h2>📡 Лента событий</h2>
+<div id="log" class="box"></div>
+<button id="exit">ВЫЙТИ ИЗ СИСТЕМЫ</button>
 </div>
-<div class="screen" id="s-quiz">
-  <div class="card"><h2 id="qTitle"></h2><div class="say" id="qText"></div><div id="qOptions"></div></div>
-</div>
-</div>
+</main>
 <script>
-var FORMULAS=['E=mc²','a²+b²=c²','H₂O','F=ma','NaCl','π≈3.14','v=s/t','Hello!'];
-for(var f=0;f<10;f++){
-  var d=document.createElement('div');
-  d.className='formula';
-  d.textContent=FORMULAS[f%FORMULAS.length];
-  d.style.left=Math.random()*90+'vw';
-  d.style.animationDuration=(18+Math.random()*22)+'s';
-  d.style.animationDelay=(-Math.random()*30)+'s';
-  document.body.appendChild(d);
-}
-// Первый ответ правильный, на экране они перемешиваются
-var PARTS=[
- ['Химия',[['Формула воды?','H₂O','CO₂','O₂'],['Знак золота?','Au','Ag','Fe'],['Какой газ растения поглощают?','Углекислый','Азот','Кислород'],['Формула соли?','NaCl','HCl','CaO'],['Самый лёгкий элемент?','Водород','Гелий','Кислород']]],
- ['Математика',[['7 × 8 = ?','56','54','64'],['x + 5 = 12, x = ?','7','17','8'],['Сумма углов треугольника?','180°','90°','360°'],['Половина от 90?','45','40','50'],['Периметр квадрата со стороной 4?','16','8','12']]],
- ['Информатика',[['Сколько бит в байте?','8','10','4'],['Что устройство ввода?','Клавиатура','Монитор','Колонки'],['Двоичное 101 это?','5','3','101'],['Байт в килобайте?','1024','100','512'],['«Мозг» компьютера?','Процессор','Монитор','Мышь']]],
- ['Физика',[['В чём измеряют силу?','В ньютонах','В ваттах','В метрах'],['100 м за 20 с. Скорость?','5 м/с','2 м/с','20 м/с'],['Когда кипит вода?','100 °C','0 °C','50 °C'],['Что притягивает к Земле?','Сила тяжести','Трение','Упругость'],['Ближайшая к Солнцу планета?','Меркурий','Венера','Марс']]],
- ['Программирование',[['Что выведет print("Мяу")?','Мяу','"print"','Ничего'],['print(2 + 3 * 2)?','8','10','7'],['Слово для условия?','if','for','def'],['print(len("кот"))?','3','кот','1'],['Знак комментария в Python?','#','//','*']]],
- ['Английский',[['cat это?','Кот','Собака','Мышь'],['I ___ a student.','am','is','are'],['Много mouse это?','mice','mouses','mouse'],['red это?','Красный','Синий','Зелёный'],['She ___ a cat.','has','have','are']]]
-];
-var KEY='zhorik-ege-3000',part=0,state=null;
-function el(id){return document.getElementById(id);}
-function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
-try{state=JSON.parse(localStorage.getItem(KEY));}catch(e){}
-if(!state){
-  state={q:PARTS.map(function(){return shuffle([0,1,2,3,4]).slice(0,3);}),done:[0,0,0,0,0,0],right:[0,0,0,0,0,0]};
-  save();
-}
-function show(id){
-  document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active');});
-  el(id).classList.add('active');
-  window.scrollTo(0,0);
-}
-function enterClass(){
-  el('door').classList.add('open');
-  setTimeout(function(){renderParts();show('s-class');},1700);
-}
-function addButton(box,text,cls,action){
-  var b=document.createElement('button');
-  b.className=cls;b.textContent=text;b.onclick=action;
-  box.appendChild(b);
-  return b;
-}
-function renderParts(){
-  el('partsList').innerHTML='';
-  var total=0,finished=0;
-  PARTS.forEach(function(p,i){
-    var ready=state.done[i]>=3;
-    total+=state.right[i];
-    if(ready)finished++;
-    addButton(el('partsList'),(ready?'✅ ':'')+p[0]+(ready?' ('+state.right[i]+' из 3)':''),'btn'+(ready?' alt':''),function(){part=i;showQuestion();}).disabled=ready;
-  });
-  el('teacherSay').textContent=finished===6?'Мяу! Тест пройден: '+total+' из 18. Теперь тебе открыт ЕГЭ Жорика 3000!':'Пройди все шесть частей. Попытка только одна!';
-}
-function showQuestion(){
-  var num=state.done[part],q=PARTS[part][1][state.q[part][num]];
-  el('qTitle').textContent=PARTS[part][0]+': вопрос '+(num+1)+' из 3';
-  el('qText').textContent=q[0];
-  el('qOptions').innerHTML='';
-  var buttons={};
-  shuffle([1,2,3]).forEach(function(i){
-    buttons[i]=addButton(el('qOptions'),q[i],'btn',function(){answer(buttons,i);});
-  });
-  show('s-quiz');
-}
-function answer(buttons,chosen){
-  Object.keys(buttons).forEach(function(k){buttons[k].disabled=true;});
-  buttons[1].className='btn ok';
-  if(chosen===1)state.right[part]++;
-  else buttons[chosen].className='btn no';
-  state.done[part]++;
-  save();
-  addButton(el('qOptions'),'Дальше','btn alt',function(){
-    if(state.done[part]<3){showQuestion();return;}
-    renderParts();show('s-class');
-  });
-}
-</script>
-</body>
-</html>
+const c=document.getElementById('rain'),x=c.getContext('2d');
+c.width=innerWidth;c.height=innerHeight;
+const drops=Array(Math.ceil(c.width/18)).fill(0);
+setInterval(()=>{
+  x.fillStyle='rgba(0,0,0,.08)';x.fillRect(0,0,c.width,c.height);
+  x.fillStyle='#39ff14';x.font='16px monospace';
+  drops.forEach((y,i)=>{
+    x.f
