@@ -7,7 +7,7 @@
 <style>
 body{margin:0;min-height:100vh;font-family:'Courier New',monospace;background:#000;color:#39ff14;text-align:center}
 canvas{position:fixed;inset:0;width:100%;height:100%;opacity:.3}
-main{position:relative;max-width:960px;margin:0 auto;padding:16px}
+main{position:relative;max-width:960px;margin:0 auto;padding:16px 16px 150px}
 [hidden]{display:none!important}
 h1{font-size:32px;overflow-wrap:anywhere}
 h2{font-size:24px;margin:28px 0 8px;text-align:left}
@@ -21,7 +21,7 @@ button:hover{background:#39ff14;color:#000}
 .box,.row{border:2px solid #39ff14;background:#000d;border-radius:8px;padding:14px}
 .box b{display:block;font-size:52px}
 .who{grid-column:1/-1;font-size:22px;white-space:pre-line;text-align:left;overflow-wrap:anywhere}
-.row{margin:10px 0;font-size:20px;overflow-wrap:anywhere}
+.row{margin:10px 0;font-size:20px;overflow-wrap:anywhere;white-space:pre-line}
 #log{height:200px;overflow:auto;text-align:left;font-size:16px}
 </style>
 </head>
@@ -34,14 +34,17 @@ button:hover{background:#39ff14;color:#000}
 <div id="login" hidden>
 <input id="mail" name="email" type="email" placeholder="> почта" autocomplete="email">
 <input id="pass" type="password" placeholder="> пароль" autocomplete="new-password">
+<input id="pass2" type="password" placeholder="> пароль ещё раз" autocomplete="new-password">
 <button id="enter">ВОЙТИ В СИСТЕМУ</button>
 </div>
 <p id="msg">Загрузка…</p>
 <div id="panel" hidden>
 <div id="stats"></div>
 <h2>👥 Ученики</h2>
-<input id="find" placeholder="> поиск по нику">
+<input id="find" placeholder="> поиск">
 <div id="list"></div>
+<h2>💬 Общий чат</h2>
+<div id="chat"></div>
 <h2>📡 Лента событий</h2>
 <div id="log" class="box"></div>
 <button id="exit">ВЫЙТИ ИЗ СИСТЕМЫ</button>
@@ -62,10 +65,11 @@ setInterval(()=>{
 },150);
 setInterval(()=>document.getElementById('clock').textContent=new Date().toLocaleTimeString('ru-RU'),1000);
 </script>
+<script type="module" src="zhorik.js"></script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
-import {getAuth,signInWithEmailAndPassword,setPersistence,browserSessionPersistence,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
-import {getDatabase,ref,onValue,set,remove} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-database.js";
+import {getAuth,signInWithEmailAndPassword,setPersistence,browserLocalPersistence,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
+import {getDatabase,ref,onValue,set,remove,push,query,limitToLast,serverTimestamp} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-database.js";
 
 const app=initializeApp({
   apiKey:"AIzaSyCp_zGkwGkVEIopKGK-yV0HDoKIQLcVLHY",
@@ -76,8 +80,10 @@ const app=initializeApp({
 },"admin");
 const auth=getAuth(app),db=getDatabase(app);
 const $=id=>document.getElementById(id);
-let players={},banned={},old=null,started=false;
-const nameOf=(id,p)=>p.nick||'без ника ('+id.slice(0,4)+')';
+const read=k=>{try{return localStorage.getItem(k)||'';}catch(e){return '';}};
+const write=(k,v)=>{try{localStorage.setItem(k,v);}catch(e){}};
+let players={},banned={},notes={},dm={},old=null,started=false;
+const nameOf=(id,p)=>(p.nick||p.tag||'без ника ('+id.slice(0,4)+')')+(notes[id]?' ['+notes[id]+']':'');
 
 function log(text){
   const line=document.createElement('div');
@@ -94,7 +100,10 @@ function events(){
     else if(was.online&&!p.online)log('⚪ '+name+' вышел');
     if(p.result&&p.result!==was?.result)log('🎓 '+name+': '+p.result);
   });
-  else log('Система запущена');
+  else{
+    log('Система запущена');
+    log('🔑 Без кода до '+new Date(Number(read('zhorik-until'))).toLocaleString('ru-RU'));
+  }
   old=players;
 }
 
@@ -104,6 +113,14 @@ function whoBox(title,list){
   box.textContent=title+' ('+list.length+'):\n'+(list.map(([id,p])=>nameOf(id,p)).join('\n')||'никого');
   return box;
 }
+
+function button(text,action){
+  const b=document.createElement('button');
+  b.textContent=text;
+  b.onclick=action;
+  return b;
+}
+const fail=e=>alert('Не получилось, проверь правила: '+e.message);
 
 function draw(){
   const all=Object.entries(players);
@@ -129,21 +146,59 @@ function draw(){
   shown.forEach(([id,p])=>{
     const row=document.createElement('div');
     row.className='row';
-    row.textContent=(p.online?'🟢 В сети | ':'⚪ Не в сети | ')+nameOf(id,p)+' | '+(p.result||'ещё не сдал');
-    const b=document.createElement('button');
-    b.textContent=banned[id]?'✅ РАЗБАНИТЬ':'🚫 ЗАБАНИТЬ';
-    b.onclick=()=>banned[id]?remove(ref(db,'banned/'+id)):set(ref(db,'banned/'+id),true);
-    row.append(b);
+    const talk=Object.values(dm[id]||{}).slice(-3)
+      .map(m=>(m.from==='admin'?'👑 Ты: ':'💬 Ответ: ')+m.text).join('\n');
+    row.textContent=(p.online?'🟢 В сети | ':'⚪ Не в сети | ')+nameOf(id,p)+
+      '\n📱 '+(p.device||'неизвестно')+' | '+(p.result||'ещё не сдал')+(talk?'\n'+talk:'');
+    row.append(
+      button('✉️ НАПИСАТЬ',()=>{
+        const text=(prompt('Сообщение для '+nameOf(id,p))||'').trim().slice(0,200);
+        if(text)push(ref(db,'dm/'+id),{from:'admin',text,t:serverTimestamp()}).catch(fail);
+      }),
+      button('🏷 ПОДПИСАТЬ',()=>{
+        const text=prompt('Кто это? (пусто = убрать подпись)',notes[id]||'');
+        if(text!==null)set(ref(db,'notes/'+id),text.trim().slice(0,40)||null).catch(fail);
+      }),
+      button(banned[id]?'✅ РАЗБАНИТЬ':'🚫 ЗАБАНИТЬ',
+        ()=>(banned[id]?remove(ref(db,'banned/'+id)):set(ref(db,'banned/'+id),true)).catch(fail))
+    );
     $('list').append(row);
   });
 }
 $('find').oninput=draw;
+
+function drawChat(list){
+  $('chat').textContent=list.length?'':'Пока пусто';
+  list.forEach(([key,m])=>{
+    const row=document.createElement('div');
+    row.className='row';
+    row.textContent=m.name+': '+m.text;
+    row.append(button('🗑 УДАЛИТЬ',()=>remove(ref(db,'chat/'+key)).catch(fail)));
+    $('chat').append(row);
+  });
+}
+
+// Код действует до ближайших 18:00 (вечерний вход — на весь следующий день)
+function nextEvening(){
+  const d=new Date();
+  if(d.getHours()>=18)d.setDate(d.getDate()+1);
+  d.setHours(18,0,0,0);
+  return d.getTime();
+}
+const valid=()=>Date.now()<Number(read('zhorik-until'));
+const locked=()=>Number(read('zhorik-lock'))-Date.now();
+const lockText=()=>'🔒 Вход закрыт ещё на '+Math.ceil(locked()/60000)+' мин.';
+function lock(){
+  write('zhorik-lock',Date.now()+2*60*60*1000);
+  $('msg').textContent=lockText();
+}
 
 function start(){
   if(started)return;
   started=true;
   const no=()=>{
     started=false;
+    write('zhorik-until','');
     signOut(auth);
     $('panel').hidden=true;$('login').hidden=false;
     $('msg').textContent='⛔ Ты не админ';
@@ -153,28 +208,40 @@ function start(){
     players=s.val()||{};events();draw();
   },no);
   onValue(ref(db,'banned'),s=>{banned=s.val()||{};draw();},no);
+  onValue(ref(db,'notes'),s=>{notes=s.val()||{};draw();},()=>log('⚠️ Подписи закрыты правилами'));
+  onValue(ref(db,'dm'),s=>{dm=s.val()||{};draw();},()=>log('⚠️ Сообщения закрыты правилами'));
+  onValue(query(ref(db,'chat'),limitToLast(30)),
+    s=>drawChat(Object.entries(s.val()||{})),
+    ()=>log('⚠️ Чат закрыт правилами'));
 }
 
 $('enter').onclick=async()=>{
+  if(locked()>0){$('msg').textContent=lockText();return;}
+  const mail=$('mail').value.trim(),pass=$('pass').value,pass2=$('pass2').value;
+  if(!mail||!pass||!pass2){$('msg').textContent='Заполни все поля';return;}
+  if(pass!==pass2){lock();return;}
   $('msg').textContent='Проверяю…';
   try{
-    await setPersistence(auth,browserSessionPersistence);
-    await signInWithEmailAndPassword(auth,$('mail').value.trim(),$('pass').value);
-  }catch(e){$('msg').textContent='⛔ ДОСТУП ЗАПРЕЩЁН';}
+    await setPersistence(auth,browserLocalPersistence);
+    write('zhorik-until',nextEvening());
+    await signInWithEmailAndPassword(auth,mail,pass);
+  }catch(e){
+    write('zhorik-until','');
+    if(/invalid-credential|wrong-password|user-not-found|invalid-email/.test(e.code))lock();
+    else $('msg').textContent='⛔ Ошибка входа: '+e.message;
+  }
 };
-$('exit').onclick=async()=>{await signOut(auth);location.reload();};
+const leave=async()=>{await signOut(auth);location.reload();};
+$('exit').onclick=()=>{write('zhorik-until','');leave();};
+setInterval(()=>{if(auth.currentUser&&!valid())leave();},30000);
 
-// Вход сохраняется только при обновлении страницы
-const reloaded=performance.getEntriesByType('navigation')[0]?.type==='reload';
 await auth.authStateReady();
-if(!reloaded&&auth.currentUser)await signOut(auth);
-addEventListener('pageshow',async e=>{
-  if(e.persisted){await signOut(auth);location.reload();}
-});
+if(auth.currentUser&&!valid())await signOut(auth);
+addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
 onAuthStateChanged(auth,user=>{
   if(user){start();return;}
   $('login').hidden=false;
-  if($('msg').textContent==='Загрузка…')$('msg').textContent='';
+  if($('msg').textContent==='Загрузка…')$('msg').textContent=locked()>0?lockText():'';
 });
 </script>
 </body>
