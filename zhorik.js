@@ -119,10 +119,21 @@ async function check(){
   checked=nick;
   try{
     if(!wrong(nick)&&await claim(nick)){fill();return;}
+    if(saved()!==nick)return;
     store('');
     alert('Этот ник занят или запрещён, выбери другой');
     change();
   }catch(e){alert('Ошибка: '+e.message);}
+}
+// Админ поменял ник: запоминаем новый на этом устройстве
+function forced(){
+  const m=[...mine].reverse().find(m=>m.from==='admin'&&m.nick);
+  if(!m||m.t<=Number(read('zhorik-forced'))||wrong(m.nick))return;
+  write('zhorik-forced',m.t);
+  const old=saved().toLowerCase();
+  store(m.nick);checked='';fill();check();
+  if(old&&old!==m.nick.toLowerCase()&&!/[.#$\[\]\/]/.test(old))
+    remove(ref(db,'nicks/'+old)).catch(()=>{});
 }
 
 // Окошки
@@ -157,6 +168,7 @@ function listen(user){
   stops.push(onValue(query(ref(db,'chat'),limitToLast(50)),s=>{all=values(s);draw();},fail));
   stops.push(onValue(query(ref(db,'dm/'+user.uid),limitToLast(50)),s=>{
     mine=values(s);
+    forced();
     const last=mine[mine.length-1];
     if(last&&last.from==='admin'&&last.t>Number(read('zhorik-seen')))chatButton.textContent='💬 Чат 🔴';
     draw();
