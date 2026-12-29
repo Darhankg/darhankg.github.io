@@ -26,15 +26,17 @@ button:hover{background:#39ff14;color:#000}
 </style>
 </head>
 <body>
+<script>
+// ВПИШИ СЮДА ПОЧТУ АДМИНА МЕЖДУ КАВЫЧКАМИ
+const MAIL='';
+</script>
 <canvas id="rain"></canvas>
 <main>
 <a href="index.html">⬅ На главную</a>
 <h1>💀 АДМИНИСТРАЦИЯ ЖОРИКА 🐱</h1>
 <div id="clock"></div>
 <div id="login" hidden>
-<input id="mail" name="email" type="email" placeholder="> почта" autocomplete="email">
-<input id="pass" type="password" placeholder="> пароль" autocomplete="new-password">
-<input id="pass2" type="password" placeholder="> пароль ещё раз" autocomplete="new-password">
+<input id="pass" type="password" placeholder="> код" autocomplete="new-password">
 <button id="enter">ВОЙТИ В СИСТЕМУ</button>
 </div>
 <p id="msg">Загрузка…</p>
@@ -217,20 +219,21 @@ function start(){
 
 $('enter').onclick=async()=>{
   if(locked()>0){$('msg').textContent=lockText();return;}
-  const mail=$('mail').value.trim(),pass=$('pass').value,pass2=$('pass2').value;
-  if(!mail||!pass||!pass2){$('msg').textContent='Заполни все поля';return;}
-  if(pass!==pass2){lock();return;}
+  const pass=$('pass').value;
+  if(!pass){$('msg').textContent='Введи код';return;}
+  if(!MAIL){$('msg').textContent='Впиши почту в строку const MAIL в файле';return;}
   $('msg').textContent='Проверяю…';
   try{
     await setPersistence(auth,browserLocalPersistence);
     write('zhorik-until',nextEvening());
-    await signInWithEmailAndPassword(auth,mail,pass);
+    await signInWithEmailAndPassword(auth,MAIL,pass);
   }catch(e){
     write('zhorik-until','');
     if(/invalid-credential|wrong-password|user-not-found|invalid-email/.test(e.code))lock();
     else $('msg').textContent='⛔ Ошибка входа: '+e.message;
   }
 };
+$('pass').onkeydown=e=>{if(e.key==='Enter')$('enter').click();};
 const leave=async()=>{await signOut(auth);location.reload();};
 $('exit').onclick=()=>{write('zhorik-until','');leave();};
 setInterval(()=>{if(auth.currentUser&&!valid())leave();},30000);
