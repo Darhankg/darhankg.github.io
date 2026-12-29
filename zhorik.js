@@ -53,22 +53,31 @@ const screen=document.createElement('div');
 screen.style.cssText='position:fixed;inset:0;z-index:999;background:#000;color:#ff5555;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;font:bold 28px Arial';
 screen.textContent='🚫 Тебя забанили. Попроси админа разбанить.';
 let stops=[];
+let owned=''; // ник, который точно закреплён за этим устройством
 onAuthStateChanged(auth,user=>{
   stops.forEach(f=>f());
   stops=[];
   if(!user)return;
   const me=ref(db,'players/'+user.uid);
+  let live=false;
+  const here=()=>{
+    if(!live)return;
+    update(me,{online:true});
+    update(me,{tag:tag(user.uid),device:device()}).catch(()=>{});
+    const nick=saved();
+    if(nick&&(!user.isAnonymous||nick===owned))update(me,{nick}).catch(()=>{});
+  };
   stops.push(onValue(ref(db,'banned/'+user.uid),
     s=>s.val()?document.body.append(screen):screen.remove(),
     e=>alert('Бан не работает: '+e.message)));
   stops.push(onValue(ref(db,'.info/connected'),s=>{
-    if(!s.val())return;
-    onDisconnect(me).update({online:false}).then(()=>{
-      update(me,{online:true});
-      update(me,{tag:tag(user.uid),device:device()}).catch(()=>{});
-      if(!user.isAnonymous&&saved())update(me,{nick:saved()}).catch(()=>{});
-    });
+    live=s.val()===true;
+    if(!live)return;
+    onDisconnect(me).update({online:false}).then(here);
   }));
+  // Каждые 5 секунд: «я тут»
+  const beat=setInterval(here,5000);
+  stops.push(()=>clearInterval(beat));
   listen(user);
 });
 
@@ -81,6 +90,7 @@ async function claim(nick){
     v=>v===null||v===user.uid?user.uid:undefined);
   if(!r.committed)return false;
   await update(ref(db,'players/'+user.uid),{nick});
+  owned=nick;
   return true;
 }
 function fill(){
